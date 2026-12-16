@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solstice Embedding Atlas</title>
+<meta name="description" content="Explore how 3,032 pixel-art prompts land in the text-embedding space of the Solstice 62M sprite model: T5Gemma 2B and the Prism 60M / 140M encoders, attribute directions, embedding arithmetic and sprites drawn by the model.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solstice Embedding Atlas">
+<meta property="og:description" content="Explore how 3,032 pixel-art prompts land in the text-embedding space of the Solstice 62M sprite model: T5Gemma 2B and the Prism 60M / 140M encoders, attribute directions, embedding arithmetic and sprites drawn by the model.">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a working instrument. Map canvas on the left, a directions ledger and an inspector on the right;
+   controls in one band above. Stacks to one column on phones. */
+:root {
+  --bg: #f5f6f8; --panel: #ffffff; --ink: #1b1f27; --muted: #5d6573; --line: #dde1e8; --grid: #e9ecf1;
+  --accent: #2f5bd3; --neg: #2f6fd6; --mid: #c9ced8; --pos: #d4602a; --data: #9aa3b2; --check-a: #d9dde4; --check-b: #f1f3f6;
+  --g-colour: #c2410c; --g-view: #2563eb; --g-size: #0f9488; --g-material: #7c5c2e; --g-mood: #be185d;
+  --g-time: #6d28d9; --g-era: #65a30d;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --panel: #1a1e26; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2b313c; --grid: #20252e;
+  --accent: #7ea2ff; --neg: #5b95f0; --mid: #3d4450; --pos: #f08a50; --data: #5f6878; --check-a: #2a2f38; --check-b: #353b46;
+  --g-colour: #fb8c4a; --g-view: #6ea0ff; --g-size: #34cbbb; --g-material: #c9a46a; --g-mood: #f06aa8;
+  --g-time: #a98bff; --g-era: #9bd34a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1a1e26; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2b313c; --grid: #20252e;
+  --accent: #7ea2ff; --neg: #5b95f0; --mid: #3d4450; --pos: #f08a50; --data: #5f6878; --check-a: #2a2f38; --check-b: #353b46;
+  --g-colour: #fb8c4a; --g-view: #6ea0ff; --g-size: #34cbbb; --g-material: #c9a46a; --g-mood: #f06aa8;
+  --g-time: #a98bff; --g-era: #9bd34a; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 32px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1rem; margin: 0 0 8px; }
+.lede { color: var(--muted); max-width: 72ch; margin: 4px 0 0; }
+header { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; padding: 10px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.ctl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ctl > span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+select, input[type=text], input[type=search] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; border: 0; background: var(--panel); color: var(--ink); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+label.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.mapbox { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+#map { display: block; width: 100%; height: min(72vh, 760px); min-height: 360px; cursor: crosshair; touch-action: none; }
+.axislab { position: absolute; font-size: 12px; color: var(--muted); font-family: var(--font-mono); pointer-events: none; }
+#xlab { bottom: 6px; left: 50%; transform: translateX(-50%); }
+#ylab { top: 50%; left: 6px; transform: rotate(-90deg) translateX(50%); transform-origin: left top; }
+.legend { position: absolute; top: 8px; right: 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; pointer-events: none; max-width: 60%; }
+.legend .row { display: flex; gap: 6px; align-items: center; }
+.sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ramp { width: 160px; max-width: 100%; height: 8px; border-radius: 4px; }
+.ramp-l { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
+#tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px; display: flex; gap: 8px; max-width: 320px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.15); z-index: 5; }
+#tip .t { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }
+#tip .v { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+canvas.spr { image-rendering: pixelated; border-radius: 4px; flex: none;
+  background: repeating-conic-gradient(var(--check-a) 0 25%, var(--check-b) 0 50%) 0 0 / 8px 8px; }
+aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.dirs { max-height: 360px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th { text-align: right; font-weight: 500; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+  position: sticky; top: 0; background: var(--panel); padding: 4px 4px; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 3px 4px; text-align: right; border-top: 1px solid var(--grid); font-family: var(--font-mono); font-size: 12px; }
+td:first-child { font-family: var(--font-body); font-size: 12.5px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--grid); }
+tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.weak { color: var(--pos); font-weight: 500; }
+.note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+.arith { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-items: center; }
+.arith .op { font-family: var(--font-mono); color: var(--muted); text-align: center; }
+.arith input, .arith select { width: 100%; }
+.res { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.res li { display: flex; gap: 8px; align-items: center; font-size: 12.5px; cursor: pointer; padding: 2px 4px; border-radius: 4px; min-width: 0; }
+.res li:hover { background: var(--grid); }
+.res .s { font-family: var(--font-mono); color: var(--muted); font-size: 11.5px; flex: none; width: 3.2em; }
+.res .x { min-width: 0; overflow-wrap: anywhere; }
+.insp-head { display: flex; gap: 10px; align-items: flex-start; }
+.toks { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 10px; align-items: flex-end; }
+.tok { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.tok i { display: block; width: 100%; min-width: 10px; background: var(--accent); border-radius: 2px 2px 0 0; opacity: 0.8; }
+.empty { color: var(--muted); font-size: 12.5px; }
+.status { color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
+a { color: var(--accent); text-underline-offset: 2px; }
+.topline { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.topline b { font-family: var(--font-display); font-weight: 600; color: var(--ink); }
+footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; max-width: 96ch; }
+footer h2 { color: var(--ink); }
+footer p { margin: 0 0 8px; }
+footer ul { margin: 0 0 8px; padding-left: 18px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<nav class="topline" aria-label="Solstice links"><b>Solstice</b><a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art">Solstice 62M model</a><a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a><a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b">Prism 140M</a><a href="https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu">WebGPU playground</a></nav>
+
+<header>
+  <h1>Solstice Embedding Atlas</h1>
+  <p class="lede">3,032 prompts encoded by T5Gemma 2B (the Solstice text encoder) and the Prism 60M / 140M students, pooled as Solstice pools them (mean over the prompt tokens). Directions are averaged differences over clean pairs that change one attribute word, such as <em>red car</em> minus <em>car</em>. Sprites under the hover are the d62-1211 teacher's draw at seed 0 (300 prompts).</p>
+</header>
+
+<div class="controls">
+  <div class="ctl"><span>Encoder</span><div class="seg" id="encSeg" role="group" aria-label="Encoder"></div></div>
+  <label class="ctl"><span>Axes</span>
+    <select id="axes"><option value="umap">UMAP</option><option value="pca23">PCA 2 · 3</option><option value="pca12">PCA 1 · 2</option><option value="dirs">Two directions</option></select></label>
+  <label class="ctl" id="xdirBox" hidden><span>X direction</span><select id="xdir"></select></label>
+  <label class="ctl" id="ydirBox" hidden><span>Y direction</span><select id="ydir"></select></label>
+  <label class="ctl"><span>Colour</span>
+    <select id="colourBy"><option value="group">Prompt group</option><option value="dir">Projection on a direction</option><option value="fid">Prism agreement with T5Gemma</option></select></label>
+  <label class="ctl" id="cdirBox" hidden><span>Colour direction</span><select id="cdir"></select></label>
+  <label class="ctl"><span>Search</span><input id="search" type="search" placeholder="e.g. lantern, facing left" autocomplete="off"></label>
+  <div class="ctl"><span>Show</span><div style="display:flex;gap:12px;flex-wrap:wrap">
+    <label class="chk"><input type="checkbox" id="showSprites"> sprites</label>
+    <label class="chk"><input type="checkbox" id="showPairs" checked> direction pairs</label>
+    <label class="chk"><input type="checkbox" id="showData" checked> data captions</label></div></div>
+</div>
+
+<div class="layout">
+  <div class="mapbox" id="mapbox">
+    <canvas id="map" aria-label="Scatter plot of prompt embeddings"></canvas>
+    <div class="axislab" id="xlab"></div><div class="axislab" id="ylab"></div>
+    <div class="legend" id="legend"></div>
+    <div id="tip" hidden></div>
+    <div class="status" id="status" style="position:absolute;left:10px;top:8px">Loading data.json…</div>
+  </div>
+  <aside>
+    <section class="card">
+      <h2>Directions</h2>
+      <div class="dirs"><table>
+        <thead><tr><th>Direction</th><th title="Mean pairwise cosine between the per-object differences">cons</th><th title="Cosine between the directions from two random halves of the pairs (median of 20)">half</th><th title="Data-caption AUC: does the direction separate real captions with the word from those without?">AUC</th><th title="Cosine to T5Gemma's direction (Prism encoders)">vs T5</th></tr></thead>
+        <tbody id="dirBody"></tbody></table></div>
+      <p class="note">Click a row to colour the map by it. <b>cons</b>: how alike the per-object differences are (1 = identical). <b>AUC</b>: on the 1,800 data captions, how well the direction separates captions that use the word (or its opposite) from those that do not; blank where too few captions use it. Values under 0.7 are marked.</p>
+    </section>
+    <section class="card">
+      <h2>Arithmetic</h2>
+      <div class="arith">
+        <span class="op">A</span><input id="aA" type="text" list="plist" value="red car">
+        <span class="op">−</span><input id="aB" type="text" list="plist" value="red umbrella">
+        <span class="op">+</span><input id="aC" type="text" list="plist" value="blue umbrella">
+        <span class="op">+ dir</span><select id="aD"><option value="">none</option></select>
+        <span class="op">× sd</span><input id="aS" type="text" value="2" inputmode="decimal">
+      </div>
+      <datalist id="plist"></datalist>
+      <p class="note">Words must be prompts in the set (autocomplete lists them). Leave B and C empty to push A along a direction by a number of standard deviations. Neighbours by cosine on centred embeddings (160 PCA dims).</p>
+      <ul class="res" id="aRes"></ul>
+    </section>
+    <section class="card">
+      <h2>Inspector</h2>
+      <div id="insp"><p class="empty">Click a point to pin it here: its sprite, the norm of each token state, and its nearest prompts.</p></div>
+    </section>
+  </aside>
+</div>
+
+<footer>
+  <h2>How this was made</h2>
+  <p>The atlas holds 3,032 prompts: 1,232 structured prompts (36 objects in 12 colours, 30 subjects facing left, right, front, back, side and 3/4, small and large, metal, wood, stone and glass, cute and scary, sad and happy, day and night, six eras) plus 1,800 captions sampled from the Solstice training data. Each prompt is encoded with the template <code>pixel art, 32px, </code> and pooled as Solstice pools it (mean over the tokens). Prompts encoded by <a href="https://huggingface.co/google/t5gemma-2b-2b-ul2">T5Gemma 2B</a>, <a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a> and <a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b">Prism 140M</a>; 300 sprites drawn by the d62-1211 teacher of <a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art">Solstice 62M</a> (30 steps, CFG 4, seed 0). Map layouts are UMAP (cosine) and PCA; neighbours use 160 PCA dimensions per encoder.</p>
+  <p>What it shows: with mean pooling, adding a word adds roughly the same vector whatever the object, so arithmetic such as <em>red car − red umbrella + blue umbrella</em> lands on <em>blue car</em> in all three encoders. PC1 mostly tracks prompt length, which is why the map defaults to UMAP. The Prism students keep T5Gemma's concrete directions (colour, material, view, size) almost exactly and drift more on abstract ones such as day / night.</p>
+  <p>Try the model in your browser in the <a href="https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu">WebGPU playground</a>. Page and code are released under the Apache-2.0 licence.</p>
+</footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const GROUPS = ["colour", "view", "size", "material", "mood", "time", "era", "data"];
+const GROUP_LABEL = { colour: "colour pairs", view: "views / facing", size: "sizes", material: "materials", mood: "moods",
+  time: "day / night", era: "eras", data: "data captions" };
+let D, atlas, N, K, enc = "t5gemma", vecs = {}, pinned = -1, hover = -1, selDir = -1;
+const view = { s: 1, tx: 0, ty: 0 };
+let screen = [];  // per-point canvas coords
+
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+let C = {};
+function readColours() {
+  C = {}; for (const n of ["bg","panel","ink","muted","line","grid","accent","neg","mid","pos","data","g-colour","g-view","g-size","g-material","g-mood","g-time","g-era"]) C[n] = css("--" + n);
+  C["g-data"] = C.data;
+}
+function hexRgb(h) { const m = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); }
+function mix(a, b, t) { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; }
+function diverge(v) { const t = Math.max(-1, Math.min(1, v / 2.5)); return t < 0 ? mix(C.mid, C.neg, -t) : mix(C.mid, C.pos, t); }
+
+function b64i8(s) { const b = atob(s); const a = new Int8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = (b.charCodeAt(i) << 24) >> 24; return a; }
+function b64u8(s) { const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+
+function vectors(key) {
+  if (vecs[key]) return vecs[key];
+  const e = D.encoders[key], q = b64i8(e.vec_b64), sc = e.vec_scale, d = sc.length;
+  const V = new Float32Array(q.length); const nrm = new Float32Array(N);
+  for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < d; j++) { const v = q[i * d + j] * sc[j]; V[i * d + j] = v; s += v * v; } nrm[i] = Math.sqrt(s) || 1; }
+  const dq = b64i8(e.dir_vec_b64), DV = new Float32Array(dq.length); for (let i = 0; i < dq.length; i++) DV[i] = dq[i] * sc[i % d];
+  const tn = b64u8(e.tok_norm_b64);
+  return (vecs[key] = { V, nrm, d, DV, tn });
+}
+function neighbours(q, exclude, k = 10) {
+  const { V, nrm, d } = vectors(enc); let qn = 0; for (let j = 0; j < d; j++) qn += q[j] * q[j]; qn = Math.sqrt(qn) || 1;
+  const out = [];
+  for (let i = 0; i < N; i++) { if (exclude.has(i)) continue; let s = 0; for (let j = 0; j < d; j++) s += V[i * d + j] * q[j]; out.push([s / (nrm[i] * qn), i]); }
+  out.sort((a, b) => b[0] - a[0]); return out.slice(0, k);
+}
+function row(i) { const { V, d } = vectors(enc); return V.subarray(i * d, (i + 1) * d); }
+
+function coords() {
+  const e = D.encoders[enc], ax = $("axes").value;
+  if (ax === "umap") return e.umap.map((p) => [p[0], p[1]]);
+  if (ax === "pca12") return e.pca.map((p) => [p[0], p[1]]);
+  if (ax === "pca23") return e.pca.map((p) => [p[1], p[2]]);
+  const x = +$("xdir").value, y = +$("ydir").value; return e.proj.map((p) => [p[x], p[y]]);
+}
+function axisLabels() {
+  const e = D.encoders[enc], ax = $("axes").value, v = e.pca_var.map((x) => (x * 100).toFixed(1) + "%");
+  if (ax === "umap") return ["UMAP 1", "UMAP 2"];
+  if (ax === "pca12") return [`PC1 ${v[0]} (tracks prompt length)`, `PC2 ${v[1]}`];
+  if (ax === "pca23") return [`PC2 ${v[1]}`, `PC3 ${v[2]}`];
+  const x = +$("xdir").value, y = +$("ydir").value, cs = e.dir_cos[x][y];
+  return [`${D.directions[x].name} (sd)`, `${D.directions[y].name} (sd) · cos between axes ${cs.toFixed(2)}`];
+}
+function matches() {
+  const q = $("search").value.trim().toLowerCase(); if (!q) return null;
+  const set = new Set(); D.prompts.forEach((p, i) => { if (p.t.toLowerCase().includes(q)) set.add(i); }); return set;
+}
+function pointColour(i) {
+  const mode = $("colourBy").value, e = D.encoders[enc];
+  if (mode === "dir" && selDir >= 0) return diverge(e.proj[i][selDir]);
+  if (mode === "fid") { if (!e.pool_vs_t5) return C.data; const t = Math.max(0, Math.min(1, (e.pool_vs_t5[i] - 0.8) / 0.2)); return t < 0.5 ? mix(C.pos, C.mid, t * 2) : mix(C.mid, C.neg, (t - 0.5) * 2); }
+  return C["g-" + D.prompts[i].g];
+}
+
+const cv = $("map"), ctx = cv.getContext("2d");
+let W = 0, H = 0, dpr = 1;
+function resize() { dpr = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; draw(); }
+function draw() {
+  if (!D) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const P = coords(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const pad = 36, sx = (W - 2 * pad) / (x1 - x0 || 1), sy = (H - 2 * pad) / (y1 - y0 || 1), s = Math.min(sx, sy);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  screen = P.map(([x, y]) => [W / 2 + ((x - cx) * s) * view.s + view.tx, H / 2 - ((y - cy) * s) * view.s + view.ty]);
+  // zero lines for direction axes
+  if ($("axes").value === "dirs") {
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
+    const zx = W / 2 + ((0 - cx) * s) * view.s + view.tx, zy = H / 2 - ((0 - cy) * s) * view.s + view.ty;
+    ctx.moveTo(zx, 0); ctx.lineTo(zx, H); ctx.moveTo(0, zy); ctx.lineTo(W, zy); ctx.stroke();
+  }
+  const m = matches(), showData = $("showData").checked, sprites = $("showSprites").checked;
+  const r = Math.max(2, Math.min(5, 2.4 * Math.sqrt(view.s)));
+  const order = [...Array(N).keys()].sort((a, b) => (D.prompts[a].g === "data") - (D.prompts[b].g === "data")).reverse();
+  for (const i of order) {
+    const p = D.prompts[i]; if (!showData && p.g === "data") continue;
+    const [x, y] = screen[i]; if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+    ctx.globalAlpha = m ? (m.has(i) ? 1 : 0.12) : (p.g === "data" && $("colourBy").value === "group" ? 0.55 : 0.9);
+    if (sprites && p.th >= 0 && atlas) {
+      const c = D.atlas_cols, sz = 22; ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(atlas, (p.th % c) * 32, Math.floor(p.th / c) * 32, 32, 32, x - sz / 2, y - sz / 2, sz, sz);
+    } else { ctx.fillStyle = pointColour(i); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  if (selDir >= 0 && $("showPairs").checked) {
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.globalAlpha = 0.55;
+    for (const [a, b] of D.directions[selDir].pairs) { const [ax, ay] = screen[a], [bx, by] = screen[b]; arrow(ax, ay, bx, by); }
+    ctx.globalAlpha = 1;
+  }
+  for (const [i, col] of [[hover, C.ink], [pinned, C.accent]]) {
+    if (i < 0) continue; const [x, y] = screen[i]; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke();
+  }
+  for (const i of arithHits) { const [x, y] = screen[i]; ctx.strokeStyle = C.pos; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke(); }
+  const [xl, yl] = axisLabels(); $("xlab").textContent = xl; $("ylab").textContent = yl;
+  legend();
+}
+function arrow(ax, ay, bx, by) {
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  const a = Math.atan2(by - ay, bx - ax), h = 6; ctx.beginPath();
+  ctx.moveTo(bx, by); ctx.lineTo(bx - h * Math.cos(a - 0.4), by - h * Math.sin(a - 0.4));
+  ctx.moveTo(bx, by); ctx.lineTo(bx - h * Math.cos(a + 0.4), by - h * Math.sin(a + 0.4)); ctx.stroke();
+}
+function legend() {
+  const mode = $("colourBy").value, L = $("legend");
+  if (mode === "dir" && selDir >= 0) {
+    const d = D.directions[selDir];
+    L.innerHTML = `<div><b>${esc(d.name)}</b> projection (sd)</div><div class="ramp" style="background:linear-gradient(90deg,${C.neg},${C.mid},${C.pos})"></div><div class="ramp-l"><span>−2.5 ${esc(d.neg)}</span><span>${esc(d.pos)} +2.5</span></div>`;
+  } else if (mode === "fid") {
+    L.innerHTML = D.encoders[enc].pool_vs_t5 ? `<div>cosine to T5Gemma pool</div><div class="ramp" style="background:linear-gradient(90deg,${C.pos},${C.mid},${C.neg})"></div><div class="ramp-l"><span>≤0.80</span><span>1.00</span></div>` : `<div>Pick a Prism encoder to compare with T5Gemma</div>`;
+  } else {
+    L.innerHTML = GROUPS.map((g) => `<div class="row"><span class="sw" style="background:${C["g-" + g]}"></span>${GROUP_LABEL[g]}</div>`).join("");
+  }
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function sprite(i, size) {
+  const c = document.createElement("canvas"); c.className = "spr"; c.width = 32; c.height = 32; c.style.width = c.style.height = size + "px";
+  const th = D.prompts[i].th; if (th >= 0 && atlas) { const x = c.getContext("2d"); x.drawImage(atlas, (th % D.atlas_cols) * 32, Math.floor(th / D.atlas_cols) * 32, 32, 32, 0, 0, 32, 32); }
+  else { c.title = "no render for this prompt"; c.style.opacity = 0.35; }
+  return c;
+}
+function nearestPoint(mx, my) {
+  let best = -1, bd = 14 * 14; const showData = $("showData").checked;
+  for (let i = 0; i < N; i++) { if (!showData && D.prompts[i].g === "data") continue; const dx = screen[i][0] - mx, dy = screen[i][1] - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+function showTip(i, mx, my) {
+  const tip = $("tip"); if (i < 0) { tip.hidden = true; return; }
+  const e = D.encoders[enc]; tip.innerHTML = ""; tip.appendChild(sprite(i, 64));
+  const t = document.createElement("div"); t.className = "t";
+  let extra = `group: ${GROUP_LABEL[D.prompts[i].g]}`;
+  if ($("colourBy").value === "dir" && selDir >= 0) extra = `${D.directions[selDir].name}: ${e.proj[i][selDir].toFixed(2)} sd`;
+  if ($("colourBy").value === "fid" && e.pool_vs_t5) extra = `cos to T5Gemma: ${e.pool_vs_t5[i].toFixed(3)}`;
+  t.innerHTML = `${esc(D.prompts[i].t)}<div class="v">${esc(extra)}</div>`; tip.appendChild(t);
+  tip.hidden = false; const box = $("mapbox").getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = mx + 14, y = my + 14; if (x + tw > box.width - 4) x = mx - tw - 14; if (y + th > box.height - 4) y = my - th - 14;
+  tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px";
+}
+function inspect(i) {
+  pinned = i; const box = $("insp"); box.innerHTML = ""; if (i < 0) return;
+  const head = document.createElement("div"); head.className = "insp-head"; head.appendChild(sprite(i, 96));
+  const t = document.createElement("div"); t.style.minWidth = 0; t.innerHTML = `<div>${esc(D.prompts[i].t)}</div><div class="note">${GROUP_LABEL[D.prompts[i].g]} · ${D.encoders[enc].label}</div>`;
+  head.appendChild(t); box.appendChild(head);
+  const { tn } = vectors(enc), mx = D.encoders[enc].tok_norm_max, toks = D.prompts[i].tok;
+  const tk = document.createElement("div"); tk.className = "toks"; tk.title = "Norm of each token state (template tokens first)";
+  let hi = 0; for (let j = 0; j < toks.length; j++) hi = Math.max(hi, tn[i * 64 + j]);
+  toks.forEach((s, j) => { const v = tn[i * 64 + j]; const el = document.createElement("div"); el.className = "tok";
+    el.innerHTML = `<i style="height:${Math.round(4 + 40 * v / (hi || 1))}px"></i><span>${esc(s.trim() || "·")}</span>`; el.title = `${s}: |h| = ${(v / 255 * mx).toFixed(1)}`; tk.appendChild(el); });
+  box.appendChild(tk);
+  const h = document.createElement("h2"); h.textContent = "Nearest prompts"; h.style.marginTop = "12px"; box.appendChild(h);
+  box.appendChild(resultList(neighbours(row(i), new Set([i]), 8)));
+  draw();
+}
+function resultList(res) {
+  const ul = document.createElement("ul"); ul.className = "res";
+  for (const [s, i] of res) { const li = document.createElement("li"); li.appendChild(sprite(i, 28));
+    li.insertAdjacentHTML("beforeend", `<span class="s">${s.toFixed(3)}</span><span class="x">${esc(D.prompts[i].t)}</span>`);
+    li.addEventListener("click", () => inspect(i)); ul.appendChild(li); }
+  return ul;
+}
+let arithHits = [];
+function arith() {
+  const idx = new Map(D.prompts.map((p, i) => [p.t, i])); const out = $("aRes"); out.innerHTML = "";
+  const names = ["aA", "aB", "aC"].map((id) => $(id).value.trim()), ids = names.map((n) => (n ? idx.get(n) : null));
+  const bad = names.filter((n, k) => n && ids[k] === undefined);
+  if (!names[0] || ids[0] === undefined) { out.innerHTML = `<li class="empty">A must be a prompt in the set.</li>`; arithHits = []; draw(); return; }
+  if (bad.length) { out.innerHTML = `<li class="empty">Not in the set: ${bad.map(esc).join(", ")}. Pick from the autocomplete list.</li>`; arithHits = []; draw(); return; }
+  const { d, DV } = vectors(enc), q = Float32Array.from(row(ids[0]));
+  if (ids[1] != null) { const b = row(ids[1]); for (let j = 0; j < d; j++) q[j] -= b[j]; }
+  if (ids[2] != null) { const c = row(ids[2]); for (let j = 0; j < d; j++) q[j] += c[j]; }
+  const di = $("aD").value, sd = parseFloat($("aS").value) || 0;
+  if (di !== "") { const k = +di; for (let j = 0; j < d; j++) q[j] += sd * DV[k * d + j]; }
+  const res = neighbours(q, new Set(ids.filter((x) => x != null)), 10); arithHits = res.map((r) => r[1]);
+  out.replaceWith(Object.assign(resultList(res), { id: "aRes" })); draw();
+}
+function dirTable() {
+  const e = D.encoders[enc], body = $("dirBody"); body.innerHTML = "";
+  D.directions.forEach((d, k) => {
+    const st = e.dir_stats[k], tr = document.createElement("tr"); tr.setAttribute("aria-selected", k === selDir);
+    const f = (v, weak) => v == null ? "–" : `<span class="${weak ? "weak" : ""}">${v.toFixed(2)}</span>`;
+    tr.innerHTML = `<td>${esc(d.name)}</td><td>${f(st.consistency, st.consistency < 0.7)}</td><td>${f(st.split_half, st.split_half < 0.9)}</td>` +
+      `<td title="${st.n_pos} / ${st.n_neg} captions">${f(st.auc, st.auc != null && st.auc < 0.7)}</td><td>${f(e.dir_vs_t5 ? e.dir_vs_t5[k] : null, e.dir_vs_t5 && e.dir_vs_t5[k] < 0.7)}</td>`;
+    tr.addEventListener("click", () => { selDir = k; $("colourBy").value = "dir"; $("cdir").value = k; syncControls(); dirTable(); draw(); });
+    body.appendChild(tr);
+  });
+}
+function syncControls() {
+  $("xdirBox").hidden = $("ydirBox").hidden = $("axes").value !== "dirs";
+  $("cdirBox").hidden = $("colourBy").value !== "dir";
+  if ($("colourBy").value === "dir") { if (selDir < 0) selDir = +$("cdir").value; }
+}
+
+async function boot() {
+  readColours();
+  const [data, img] = await Promise.all([fetch("data.json").then((r) => { if (!r.ok) throw new Error("data.json " + r.status); return r.json(); }),
+    new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "atlas.png"; })]);
+  D = data; atlas = img; N = D.prompts.length; K = D.directions.length;
+  const seg = $("encSeg");
+  for (const key of Object.keys(D.encoders)) { const b = document.createElement("button"); b.textContent = D.encoders[key].label; b.setAttribute("aria-pressed", key === enc);
+    b.addEventListener("click", () => { enc = key; seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); dirTable(); arith(); if (pinned >= 0) inspect(pinned); else draw(); }); seg.appendChild(b); }
+  const opts = D.directions.map((d, k) => `<option value="${k}">${esc(d.name)}</option>`).join("");
+  $("xdir").innerHTML = $("ydir").innerHTML = $("cdir").innerHTML = opts; $("aD").innerHTML += opts;
+  const ix = (n) => D.directions.findIndex((d) => d.name === n);
+  $("xdir").value = ix("facing left -> right"); $("ydir").value = ix("cute -> scary"); $("cdir").value = ix("red");
+  $("plist").innerHTML = D.prompts.map((p) => `<option value="${esc(p.t)}">`).join("");
+  $("status").remove(); dirTable(); resize(); arith();
+}
+for (const id of ["axes", "xdir", "ydir", "showSprites", "showPairs", "showData"]) $(id).addEventListener("change", () => { syncControls(); view.s = 1; view.tx = view.ty = 0; draw(); });
+$("colourBy").addEventListener("change", () => { syncControls(); if ($("colourBy").value !== "dir") selDir = -1; else selDir = +$("cdir").value; dirTable(); draw(); });
+$("cdir").addEventListener("change", () => { selDir = +$("cdir").value; dirTable(); draw(); });
+$("search").addEventListener("input", draw);
+for (const id of ["aA", "aB", "aC", "aS"]) $(id).addEventListener("change", arith);
+$("aD").addEventListener("change", arith);
+let drag = null;
+cv.addEventListener("pointerdown", (ev) => { drag = { x: ev.offsetX, y: ev.offsetY, tx: view.tx, ty: view.ty, moved: false }; cv.setPointerCapture(ev.pointerId); });
+cv.addEventListener("pointermove", (ev) => {
+  if (!D) return;
+  if (drag) { const dx = ev.offsetX - drag.x, dy = ev.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; $("tip").hidden = true; draw(); return; } }
+  const i = nearestPoint(ev.offsetX, ev.offsetY); if (i !== hover) { hover = i; draw(); } showTip(i, ev.offsetX, ev.offsetY);
+});
+cv.addEventListener("pointerup", (ev) => { if (drag && !drag.moved) { const i = nearestPoint(ev.offsetX, ev.offsetY); if (i >= 0) inspect(i); } drag = null; });
+cv.addEventListener("pointerleave", () => { hover = -1; $("tip").hidden = true; draw(); });
+cv.addEventListener("wheel", (ev) => { ev.preventDefault(); const f = Math.exp(-ev.deltaY * 0.0015), mx = ev.offsetX - W / 2, my = ev.offsetY - H / 2;
+  view.tx = mx - (mx - view.tx) * f; view.ty = my - (my - view.ty) * f; view.s *= f; draw(); }, { passive: false });
+cv.addEventListener("dblclick", () => { view.s = 1; view.tx = view.ty = 0; draw(); });
+new ResizeObserver(resize).observe(cv);
+const retheme = () => { readColours(); draw(); };
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
+new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+boot().catch((e) => { $("status").textContent = "Could not load the data files: " + e.message; });
+</script>
+</body>
+</html>
