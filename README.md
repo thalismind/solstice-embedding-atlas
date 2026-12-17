@@ -1,7 +1,7 @@
 # Solstice Embedding Atlas
 
 An interactive map of how pixel-art prompts land in the text-embedding space of
-[Solstice 62M](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). It compares T5Gemma 2B (the Solstice text encoder)
+[Solstice 62M beta](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). It compares T5Gemma 2B (the Solstice text encoder)
 with the distilled [Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b) and
 [Prism 140M](https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b) encoders.
 
@@ -23,7 +23,7 @@ with the distilled [Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60
 - **Links:** pinning a prompt puts it in the address, e.g. `#p=1234`, with `enc=prism60` or `enc=prism140`, `set=full`
   and `q=<search>` as needed. A link to a full-set prompt loads the full set first.
 
-Sprites are drawn by the d62-1211 teacher of Solstice 62M (seed 0) for a sample of the default set. You can try the model
+Sprites are drawn by the d62-1211 (beta) teacher of Solstice 62M (seed 0) for a sample of the default set. You can try the model
 in your browser in the [WebGPU playground](https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu).
 
 ## Files
