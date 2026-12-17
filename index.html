@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Solstice Embedding Atlas</title>
-<meta name="description" content="Explore how 3,032 pixel-art prompts land in the text-embedding space of the Solstice 62M sprite model: T5Gemma 2B and the Prism 60M / 140M encoders, attribute directions, embedding arithmetic and sprites drawn by the model.">
+<meta name="description" content="Explore how thousands of pixel-art prompts (up to 100,000) land in the text-embedding space of the Solstice 62M sprite model: T5Gemma 2B and the Prism 60M / 140M encoders, attribute directions, embedding arithmetic and sprites drawn by the model.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Solstice Embedding Atlas">
-<meta property="og:description" content="Explore how 3,032 pixel-art prompts land in the text-embedding space of the Solstice 62M sprite model: T5Gemma 2B and the Prism 60M / 140M encoders, attribute directions, embedding arithmetic and sprites drawn by the model.">
+<meta property="og:description" content="Explore how thousands of pixel-art prompts (up to 100,000) land in the text-embedding space of the Solstice 62M sprite model: T5Gemma 2B and the Prism 60M / 140M encoders, attribute directions, embedding arithmetic and sprites drawn by the model.">
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -20,7 +20,8 @@
   --bg: #f5f6f8; --panel: #ffffff; --ink: #1b1f27; --muted: #5d6573; --line: #dde1e8; --grid: #e9ecf1;
   --accent: #2f5bd3; --neg: #2f6fd6; --mid: #c9ced8; --pos: #d4602a; --data: #9aa3b2; --check-a: #d9dde4; --check-b: #f1f3f6;
   --g-colour: #c2410c; --g-view: #2563eb; --g-size: #0f9488; --g-material: #7c5c2e; --g-mood: #be185d;
-  --g-time: #6d28d9; --g-era: #65a30d;
+  --g-time: #6d28d9; --g-era: #65a30d; --prism: #a21caf;
+  --g-count: #ca8a04; --g-astronomy: #0e7490; --g-style: #9f1239; --g-scene: #3f6212;
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -29,12 +30,14 @@
   --bg: #12151b; --panel: #1a1e26; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2b313c; --grid: #20252e;
   --accent: #7ea2ff; --neg: #5b95f0; --mid: #3d4450; --pos: #f08a50; --data: #5f6878; --check-a: #2a2f38; --check-b: #353b46;
   --g-colour: #fb8c4a; --g-view: #6ea0ff; --g-size: #34cbbb; --g-material: #c9a46a; --g-mood: #f06aa8;
-  --g-time: #a98bff; --g-era: #9bd34a; color-scheme: dark; } }
+  --g-time: #a98bff; --g-era: #9bd34a; --prism: #f0abfc;
+  --g-count: #facc15; --g-astronomy: #22d3ee; --g-style: #fb7185; --g-scene: #bef264; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #12151b; --panel: #1a1e26; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2b313c; --grid: #20252e;
   --accent: #7ea2ff; --neg: #5b95f0; --mid: #3d4450; --pos: #f08a50; --data: #5f6878; --check-a: #2a2f38; --check-b: #353b46;
   --g-colour: #fb8c4a; --g-view: #6ea0ff; --g-size: #34cbbb; --g-material: #c9a46a; --g-mood: #f06aa8;
-  --g-time: #a98bff; --g-era: #9bd34a; color-scheme: dark; }
+  --g-time: #a98bff; --g-era: #9bd34a; --prism: #f0abfc;
+  --g-count: #facc15; --g-astronomy: #22d3ee; --g-style: #fb7185; --g-scene: #bef264; color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45;
@@ -57,7 +60,7 @@ select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px s
 label.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-.mapbox { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.mapbox { align-self: start; position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 #map { display: block; width: 100%; height: min(72vh, 760px); min-height: 360px; cursor: crosshair; touch-action: none; }
 .axislab { position: absolute; font-size: 12px; color: var(--muted); font-family: var(--font-mono); pointer-events: none; }
 #xlab { bottom: 6px; left: 50%; transform: translateX(-50%); }
@@ -65,6 +68,12 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer
 .legend { position: absolute; top: 8px; right: 10px; display: flex; flex-direction: column; gap: 3px; font-size: 12px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; pointer-events: none; max-width: 60%; }
 .legend .row { display: flex; gap: 6px; align-items: center; }
+.legend .lc { margin-left: auto; padding-left: 8px; color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.setbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; }
+.setbar progress { width: 180px; max-width: 40vw; height: 8px; accent-color: var(--accent); }
+.seg button:disabled { opacity: 0.6; cursor: progress; }
+.insp-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12.5px; }
+.searchcount { font-size: 11px; color: var(--muted); font-family: var(--font-mono); min-height: 1em; }
 .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .ramp { width: 160px; max-width: 100%; height: 8px; border-radius: 4px; }
 .ramp-l { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
@@ -124,7 +133,7 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
 .btn { font: inherit; font-size: 12.5px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
 .btn:hover { background: var(--grid); }
 .tkz-status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-height: 1.6em; }
-.tkz-status.err { color: var(--pos); }
+.tkz-status.err, .tkz-status .err { color: var(--pos); }
 .tkz-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 8px; }
 .tkz-out.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 900px) { .tkz-out.two { grid-template-columns: minmax(0, 1fr); } }
@@ -156,6 +165,10 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
 .tk.unk { background: var(--pos); color: var(--panel); border: 2px solid var(--pos); }
 .tk.unk .n, .tk.unk .sp { color: var(--panel); }
 .tk.spec { border: 2px dotted var(--ink); }
+.tk.punk { background: color-mix(in srgb, var(--prism) 16%, var(--panel)); border: 2px dashed var(--prism); }
+.tk.punk .lab, .tk.punkb .lab2 { color: var(--prism); }
+.tk.punkb { box-shadow: inset 0 4px 0 var(--prism); }
+.tkz-sum .pwarn { color: var(--prism); font-weight: 600; }
 .tk.cut { opacity: 0.5; text-decoration: line-through; background: repeating-linear-gradient(135deg, var(--grid) 0 4px, var(--panel) 4px 8px); border: 1px solid var(--line); }
 .tk.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
 .cutline { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--pos); font-weight: 500; margin: 3px 0; }
@@ -178,10 +191,12 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
 
 <header>
   <h1>Solstice Embedding Atlas</h1>
-  <p class="lede">3,032 prompts encoded by T5Gemma 2B (the Solstice text encoder) and the Prism 60M / 140M students, pooled as Solstice pools them (mean over the prompt tokens). Directions are averaged differences over clean pairs that change one attribute word, such as <em>red car</em> minus <em>car</em>. Sprites under the hover are the d62-1211 teacher's draw at seed 0 (300 prompts).</p>
+  <p class="lede"><span data-count="default">5,000</span> prompts (or <span data-count="full">100,000</span> with the full set) encoded by T5Gemma 2B (the Solstice text encoder) and the Prism 60M / 140M students, pooled as Solstice pools them (mean over the prompt tokens). Directions are averaged differences over clean pairs that change one attribute word, such as <em>red car</em> minus <em>car</em>. Sprites under the hover are the d62-1211 teacher's draw at seed 0 (<span data-count="thumbs">800</span> prompts).</p>
 </header>
 
 <div class="controls">
+  <div class="ctl"><span>Prompt set</span><div class="seg" id="setSeg" role="group" aria-label="Prompt set">
+    <button type="button" id="setDefault" data-set="default" aria-pressed="true">Default</button><button type="button" id="setFull" data-set="full" aria-pressed="false">Load full set</button></div></div>
   <div class="ctl"><span>Encoder</span><div class="seg" id="encSeg" role="group" aria-label="Encoder"></div></div>
   <label class="ctl"><span>Axes</span>
     <select id="axes"><option value="umap">UMAP</option><option value="pca23">PCA 2 · 3</option><option value="pca12">PCA 1 · 2</option><option value="dirs">Two directions</option></select></label>
@@ -190,12 +205,15 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
   <label class="ctl"><span>Colour</span>
     <select id="colourBy"><option value="group">Prompt group</option><option value="dir">Projection on a direction</option><option value="fid">Prism agreement with T5Gemma</option></select></label>
   <label class="ctl" id="cdirBox" hidden><span>Colour direction</span><select id="cdir"></select></label>
-  <label class="ctl"><span>Search</span><input id="search" type="search" placeholder="e.g. lantern, facing left" autocomplete="off"></label>
+  <label class="ctl"><span>Search</span><input id="search" type="search" placeholder="e.g. lantern, facing left" autocomplete="off"><span class="searchcount" id="searchCount" aria-live="polite"></span></label>
   <div class="ctl"><span>Show</span><div style="display:flex;gap:12px;flex-wrap:wrap">
     <label class="chk"><input type="checkbox" id="showSprites"> sprites</label>
     <label class="chk"><input type="checkbox" id="showPairs" checked> direction pairs</label>
-    <label class="chk"><input type="checkbox" id="showData" checked> data captions</label></div></div>
+    <label class="chk"><input type="checkbox" id="showData" checked> data captions</label>
+    <label class="chk"><input type="checkbox" id="showLegend" checked> legend</label></div></div>
 </div>
+
+<div class="setbar"><span id="fullStatus" role="status" aria-live="polite"></span><progress id="fullProg" hidden aria-label="Full set download"></progress></div>
 
 <div class="layout">
   <div class="mapbox" id="mapbox">
@@ -203,7 +221,7 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
     <div class="axislab" id="xlab"></div><div class="axislab" id="ylab"></div>
     <div class="legend" id="legend"></div>
     <div id="tip" hidden></div>
-    <div class="status" id="status" style="position:absolute;left:10px;top:8px">Loading data.json…</div>
+    <div class="status" id="status" style="position:absolute;left:10px;top:8px">Loading the atlas…</div>
   </div>
   <aside>
     <section class="card">
@@ -211,7 +229,7 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
       <div class="dirs"><table>
         <thead><tr><th>Direction</th><th title="Mean pairwise cosine between the per-object differences">cons</th><th title="Cosine between the directions from two random halves of the pairs (median of 20)">half</th><th title="Data-caption AUC: does the direction separate real captions with the word from those without?">AUC</th><th title="Cosine to T5Gemma's direction (Prism encoders)">vs T5</th></tr></thead>
         <tbody id="dirBody"></tbody></table></div>
-      <p class="note">Click a row to colour the map by it. <b>cons</b>: how alike the per-object differences are (1 = identical). <b>AUC</b>: on the 1,800 data captions, how well the direction separates captions that use the word (or its opposite) from those that do not; blank where too few captions use it. Values under 0.7 are marked.</p>
+      <p class="note">Click a row to colour the map by it. <b>cons</b>: how alike the per-object differences are (1 = identical). <b>AUC</b>: on the <span id="aucN">data</span> data captions of the loaded set, how well the direction separates captions that use the word (or its opposite) from those that do not; blank where too few captions use it. Values under 0.7 are marked.</p>
     </section>
     <section class="card">
       <h2>Arithmetic</h2>
@@ -238,13 +256,15 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
     <h2 id="tkzTitle">Tokenizer</h2>
     <div class="tkz-status" id="tkzStatus" role="status" aria-live="polite">The tokenizer loads when you reach this panel.</div>
   </div>
-  <p class="note" style="margin-top:0">How Solstice's text encoder splits a prompt: the T5Gemma tokenizer (SentencePiece BPE, 256k pieces), no start or end token, and only the first <b>64</b> tokens are read. Everything after token 64 is cut off before the encoder sees it. Loaded in your browser from the <a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a> repo, which ships the same tokenizer as T5Gemma 2B.</p>
+  <p class="note" style="margin-top:0">How Solstice's text encoder splits a prompt: the T5Gemma tokenizer (SentencePiece BPE, 256k pieces), no start or end token, and only the first <b>64</b> tokens are read. Everything after token 64 is cut off before the encoder sees it. Loaded in your browser from the <a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a> repo, which ships the same tokenizer as T5Gemma 2B.
+  The Prism encoders keep only the pieces their training captions used (Prism 60M and 140M keep the same set): every other piece maps to one shared <code>&lt;unk&gt;</code> row, so Prism cannot tell those words apart. Those tokens are marked <span style="color:var(--prism);font-weight:600">✕ Prism</span>.</p>
   <div class="tkz-controls">
     <div class="ctl"><span>Mode</span><div class="seg" role="group" aria-label="Tokenizer mode">
       <button type="button" id="tkzOne" aria-pressed="true">One prompt</button><button type="button" id="tkzTwo" aria-pressed="false">Compare two</button></div></div>
     <div class="ctl"><span>Options</span><div style="display:flex;gap:12px;flex-wrap:wrap">
       <label class="chk"><input type="checkbox" id="tkzPrefix" checked><span>add <code style="white-space:pre">pixel art, 32px, </code> as generate.py does</span></label>
-      <label class="chk"><input type="checkbox" id="tkzIds"> show ids</label></div></div>
+      <label class="chk"><input type="checkbox" id="tkzIds"> show ids</label>
+      <label class="chk"><input type="checkbox" id="tkzPrism" checked> flag tokens Prism does not know</label></div></div>
   </div>
   <div class="tkz-ex" id="tkzEx"><span>Examples</span></div>
   <div class="tkz-inputs" id="tkzInputs">
@@ -259,14 +279,16 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
     <span class="tk c0 rare">dar</span> word split into 3+ pieces
     <span class="tk byte"><span class="p">F0</span><span class="lab">⚠ byte</span></span> byte fallback (character not in the vocabulary)
     <span class="tk unk"><span class="p">?</span><span class="lab">unk</span></span> unknown token
+    <span class="tk c0 punk"><span class="p">kaz</span><span class="lab">✕ Prism</span></span> unknown to Prism (its pruned vocabulary reads it as &lt;unk&gt;)
+    <span class="tk byte punkb"><span class="p">F0</span><span class="lab">⚠ byte</span></span> byte tokens are all unknown to Prism (bar on top)
     <span class="tk cut">cut</span> past the 64-token limit, dropped
   </div>
-  <p class="note">Tokens are buttons: hover, focus or tap one for its id and word; arrow keys move between them. Nothing you type leaves your browser; the only downloads are the tokenizer files from Hugging Face (about 33 MB, once, then cached) and the tokenizers.js library from jsDelivr.</p>
+  <p class="note">Tokens are buttons: hover, focus or tap one for its id and word; arrow keys move between them. Nothing you type leaves your browser; the only downloads are the tokenizer files from Hugging Face (about 33 MB, once, then cached), a 2 MB slice of the Prism 60M model file (its vocabulary map, fetched with byte-range requests, then cached) and the tokenizers.js library from jsDelivr.</p>
 </section>
 
 <footer>
   <h2>How this was made</h2>
-  <p>The atlas holds 3,032 prompts: 1,232 structured prompts (36 objects in 12 colours, 30 subjects facing left, right, front, back, side and 3/4, small and large, metal, wood, stone and glass, cute and scary, sad and happy, day and night, six eras) plus 1,800 captions sampled from the Solstice training data. Each prompt is encoded with the template <code>pixel art, 32px, </code> and pooled as Solstice pools it (mean over the tokens). Prompts encoded by <a href="https://huggingface.co/google/t5gemma-2b-2b-ul2">T5Gemma 2B</a>, <a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a> and <a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b">Prism 140M</a>; 300 sprites drawn by the d62-1211 teacher of <a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art">Solstice 62M</a> (30 steps, CFG 4, seed 0). Map layouts are UMAP (cosine) and PCA; neighbours use 160 PCA dimensions per encoder.</p>
+  <p>The default set holds <span data-count="default">5,000</span> prompts: <span data-count="struct">2,500</span> structured prompts (48 objects in 16 colours, 40 subjects facing left, right, front, back, side and 3/4, small and large, tiny and huge, metal, wood, stone and glass, cute and scary, sad and happy, day and night, six eras, counts written as words, astronomy, poster, print, stamp, sign and other styles that exist as Solstice LoRAs, and scenes) plus <span data-count="data">2,500</span> captions sampled from the Solstice training data, one per design across every category. The full set adds wider colour, view, style and count grids and brings the training captions to <span data-count="fullData">90,000</span>. Captions are sampled from the training split with people records, nude, suggestive and violent captions and names of characters or brands left out. Each prompt is encoded with the template <code>pixel art, 32px, </code> and pooled as Solstice pools it (mean over the tokens). Prompts encoded by <a href="https://huggingface.co/google/t5gemma-2b-2b-ul2">T5Gemma 2B</a>, <a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a> and <a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b">Prism 140M</a>; <span data-count="thumbs">800</span> sprites drawn by the d62-1211 teacher of <a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art">Solstice 62M</a> (30 steps, CFG 4, seed 0). Map layouts are UMAP (cosine; one layout for the default set, one for the full set) and PCA; neighbours use 160 PCA dimensions per encoder, fitted on the full set so both modes share one space.</p>
   <p>What it shows: with mean pooling, adding a word adds roughly the same vector whatever the object, so arithmetic such as <em>red car − red umbrella + blue umbrella</em> lands on <em>blue car</em> in all three encoders. PC1 mostly tracks prompt length, which is why the map defaults to UMAP. The Prism students keep T5Gemma's concrete directions (colour, material, view, size) almost exactly and drift more on abstract ones such as day / night.</p>
   <p>Try the model in your browser in the <a href="https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu">WebGPU playground</a>. Page and code are released under the Apache-2.0 licence.</p>
 </footer>
@@ -274,109 +296,219 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const GROUPS = ["colour", "view", "size", "material", "mood", "time", "era", "data"];
 const GROUP_LABEL = { colour: "colour pairs", view: "views / facing", size: "sizes", material: "materials", mood: "moods",
-  time: "day / night", era: "eras", data: "data captions" };
-let D, atlas, N, K, enc = "t5gemma", vecs = {}, pinned = -1, hover = -1, selDir = -1;
+  time: "day / night", era: "eras", count: "counts in words", astronomy: "astronomy", style: "poster and print styles",
+  scene: "scenes", data: "data captions" };
+// Row data. The default set is rows [0, n_default); the full set appends the other rows, so a row index means the same
+// prompt in both modes. Binary files are safetensors-like (see the README); D keeps the page's state.
+let D = null, atlas = null, N = 0, K = 0, enc = "t5gemma", pinned = -1, hover = -1, selDir = -1, mode = "default";
 const view = { s: 1, tx: 0, ty: 0 };
-let screen = [];  // per-point canvas coords
+let SX = new Float32Array(0), SY = new Float32Array(0);  // per-point canvas coords
 
 function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 let C = {};
 function readColours() {
-  C = {}; for (const n of ["bg","panel","ink","muted","line","grid","accent","neg","mid","pos","data","g-colour","g-view","g-size","g-material","g-mood","g-time","g-era"]) C[n] = css("--" + n);
-  C["g-data"] = C.data;
+  C = {}; for (const n of ["bg","panel","ink","muted","line","grid","accent","neg","mid","pos","data"]) C[n] = css("--" + n);
+  for (const g of Object.keys(GROUP_LABEL)) C["g-" + g] = g === "data" ? C.data : (css("--g-" + g) || C.data);
 }
 function hexRgb(h) { const m = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(m.slice(i, i + 2), 16)); }
 function mix(a, b, t) { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; }
 function diverge(v) { const t = Math.max(-1, Math.min(1, v / 2.5)); return t < 0 ? mix(C.mid, C.neg, -t) : mix(C.mid, C.pos, t); }
-
 function b64i8(s) { const b = atob(s); const a = new Int8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = (b.charCodeAt(i) << 24) >> 24; return a; }
-function b64u8(s) { const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const fmt = (n) => n.toLocaleString("en");
 
-function vectors(key) {
-  if (vecs[key]) return vecs[key];
-  const e = D.encoders[key], q = b64i8(e.vec_b64), sc = e.vec_scale, d = sc.length;
-  const V = new Float32Array(q.length); const nrm = new Float32Array(N);
-  for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < d; j++) { const v = q[i * d + j] * sc[j]; V[i * d + j] = v; s += v * v; } nrm[i] = Math.sqrt(s) || 1; }
-  const dq = b64i8(e.dir_vec_b64), DV = new Float32Array(dq.length); for (let i = 0; i < dq.length; i++) DV[i] = dq[i] * sc[i % d];
-  const tn = b64u8(e.tok_norm_b64);
-  return (vecs[key] = { V, nrm, d, DV, tn });
+// --- binary row files ---------------------------------------------------------------------------------------------
+const TYPED = { U8: Uint8Array, I8: Int8Array, I16: Int16Array, U16: Uint16Array, U32: Uint32Array, F32: Float32Array };
+function parseBin(buf) {
+  const n = Number(new DataView(buf).getBigUint64(0, true)), dec = new TextDecoder();
+  const h = JSON.parse(dec.decode(new Uint8Array(buf, 8, n))), base = 8 + n, out = { meta: h.__metadata__ || {} };
+  for (const [k, t] of Object.entries(h)) {
+    if (k === "__metadata__") continue;
+    const T = TYPED[t.dtype], [s, e] = t.data_offsets;
+    out[k] = new T(buf, base + s, (e - s) / T.BYTES_PER_ELEMENT);
+  }
+  return out;
 }
+async function fetchBin(url, onBytes) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  if (r.body && r.body.getReader && onBytes) {
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onBytes(value.length); }
+    const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+    return parseBin(all.buffer);
+  }
+  const buf = await r.arrayBuffer(); if (onBytes) onBytes(buf.byteLength); return parseBin(buf);
+}
+// grow-only typed array store for the loaded rows
+function grow(arr, T, len) { if (arr && arr.length >= len) return arr; const a = new T(len); if (arr) a.set(arr); return a; }
+
+const S = { rows: 0, text: [], lower: null, grp: new Uint8Array(0), th: new Int16Array(0), chunks: [], enc: {}, index: null, full: false, fullLoading: null };
+// chunks: [{ start, end, pieces, tok, tok_off }]; enc[key]: { rows, umap, umapf, pca, proj, vec, nrm, fid, tn: [per chunk] }
+function addCommon(c, start) {
+  const n = c.group.length, end = start + n, dec = new TextDecoder();
+  S.grp = grow(S.grp, Uint8Array, end); S.grp.set(c.group, start);
+  S.th = grow(S.th, Int16Array, end); S.th.set(c.th, start);
+  for (let i = 0; i < n; i++) S.text[start + i] = dec.decode(c.text.subarray(c.text_off[i], c.text_off[i + 1]));
+  S.chunks.push({ start, end, pieces: JSON.parse(c.meta.pieces), tok: c.tok, tok_off: c.tok_off });
+  S.chunks.sort((a, b) => a.start - b.start);
+  S.rows = Math.max(S.rows, end); S.lower = null; S.index = null;
+}
+function addEnc(key, c, start) {
+  const e = D.encoders[key], st = S.enc[key] || (S.enc[key] = { rows: 0, tn: [] }), n = c.pca.length / 3, end = start + n, Kd = D.directions.length, Dm = e.vec_dims;
+  if (c.umap) st.umap = c.umap;
+  st.umapf = grow(st.umapf, Int16Array, end * 2); st.umapf.set(c.umapf, start * 2);
+  st.pca = grow(st.pca, Int16Array, end * 3); st.pca.set(c.pca, start * 3);
+  st.proj = grow(st.proj, Int8Array, end * Kd); st.proj.set(c.proj, start * Kd);
+  st.vec = grow(st.vec, Int8Array, end * Dm); st.vec.set(c.vec, start * Dm);
+  if (c.fid) { st.fid = grow(st.fid, Uint16Array, end); st.fid.set(c.fid, start); }
+  st.nrm = grow(st.nrm, Float32Array, end);
+  const sc = e.vec_scale;
+  for (let i = start; i < end; i++) { let s = 0; for (let j = 0; j < Dm; j++) { const v = st.vec[i * Dm + j] * sc[j]; s += v * v; } st.nrm[i] = Math.sqrt(s) || 1; }
+  st.tn.push({ start, end, tn: c.tn }); st.tn.sort((a, b) => a.start - b.start);
+  st.rows = Math.max(st.rows, end);
+  if (!st.DV) { const dq = b64i8(e.dir_vec_b64); st.DV = new Float32Array(dq.length); for (let i = 0; i < dq.length; i++) st.DV[i] = dq[i] * sc[i % Dm]; }
+}
+const chunkOf = (list, i) => { for (const c of list) if (i >= c.start && i < c.end) return c; return null; };
+// accessors used by both scripts
+const text = (i) => S.text[i];
+const group = (i) => D.groups[S.grp[i]];
+const thumb = (i) => S.th[i];
+function rowTokens(i) {
+  const c = chunkOf(S.chunks, i); if (!c) return { pieces: [], norms: [] };
+  const a = c.tok_off[i - c.start], b = c.tok_off[i - c.start + 1], pieces = [];
+  for (let k = a; k < b; k++) pieces.push(c.pieces[c.tok[k]]);
+  const t = chunkOf(S.enc[enc].tn, i), norms = t ? Array.from(t.tn.subarray(a, b)) : [];
+  return { pieces, norms };
+}
+function textIndex() { if (!S.index) { S.index = new Map(); for (let i = 0; i < S.rows; i++) if (!S.index.has(S.text[i])) S.index.set(S.text[i], i); } return S.index; }
+function findPrompt(t) { const i = textIndex().get(t.trim()); return i !== undefined && i < N ? i : -1; }
+
+// --- vectors and neighbours (int8 PCA vectors; the query is scaled once instead of the rows) ---------------------
+function row(i) { const e = D.encoders[enc], st = S.enc[enc], d = e.vec_dims, sc = e.vec_scale, v = new Float32Array(d); for (let j = 0; j < d; j++) v[j] = st.vec[i * d + j] * sc[j]; return v; }
 function neighbours(q, exclude, k = 10) {
-  const { V, nrm, d } = vectors(enc); let qn = 0; for (let j = 0; j < d; j++) qn += q[j] * q[j]; qn = Math.sqrt(qn) || 1;
-  const out = [];
-  for (let i = 0; i < N; i++) { if (exclude.has(i)) continue; let s = 0; for (let j = 0; j < d; j++) s += V[i * d + j] * q[j]; out.push([s / (nrm[i] * qn), i]); }
-  out.sort((a, b) => b[0] - a[0]); return out.slice(0, k);
+  const e = D.encoders[enc], st = S.enc[enc], d = e.vec_dims, sc = e.vec_scale, V = st.vec, nrm = st.nrm;
+  const qs = new Float32Array(d); let qn = 0; for (let j = 0; j < d; j++) { qn += q[j] * q[j]; qs[j] = q[j] * sc[j]; } qn = Math.sqrt(qn) || 1;
+  const best = []; let worst = -Infinity;   // top-k, kept sorted descending
+  for (let i = 0; i < N; i++) {
+    if (exclude.has(i)) continue;
+    let s = 0; const o = i * d; for (let j = 0; j < d; j++) s += V[o + j] * qs[j];
+    s /= nrm[i] * qn;
+    if (best.length < k || s > worst) {
+      let p = best.length; best.push(null); while (p > 0 && best[p - 1][0] < s) { best[p] = best[p - 1]; p--; } best[p] = [s, i];
+      if (best.length > k) best.pop(); worst = best[best.length - 1][0];
+    }
+  }
+  return best;
 }
-function row(i) { const { V, d } = vectors(enc); return V.subarray(i * d, (i + 1) * d); }
+const projOf = (i, k) => S.enc[enc].proj[i * D.directions.length + k] * D.encoders[enc].proj_scale;
+const fidOf = (i) => S.enc[enc].fid ? S.enc[enc].fid[i] / 65535 : null;
 
+// --- layout ---------------------------------------------------------------------------------------------------------
+let coordCache = { key: "", X: null, Y: null };
 function coords() {
-  const e = D.encoders[enc], ax = $("axes").value;
-  if (ax === "umap") return e.umap.map((p) => [p[0], p[1]]);
-  if (ax === "pca12") return e.pca.map((p) => [p[0], p[1]]);
-  if (ax === "pca23") return e.pca.map((p) => [p[1], p[2]]);
-  const x = +$("xdir").value, y = +$("ydir").value; return e.proj.map((p) => [p[x], p[y]]);
+  const e = D.encoders[enc], st = S.enc[enc], ax = $("axes").value, key = [enc, ax, mode, N, $("xdir").value, $("ydir").value].join("|");
+  if (coordCache.key === key) return coordCache;
+  const X = new Float32Array(N), Y = new Float32Array(N), Kd = D.directions.length;
+  if (ax === "umap") { const full = mode === "full", A = full ? st.umapf : st.umap, s = full ? e.umapf_scale : e.umap_scale; for (let i = 0; i < N; i++) { X[i] = A[2 * i] * s; Y[i] = A[2 * i + 1] * s; } }
+  else if (ax === "pca12" || ax === "pca23") { const o = ax === "pca12" ? 0 : 1, s = e.pca_scale; for (let i = 0; i < N; i++) { X[i] = st.pca[3 * i + o] * s; Y[i] = st.pca[3 * i + o + 1] * s; } }
+  else { const x = +$("xdir").value, y = +$("ydir").value, s = e.proj_scale; for (let i = 0; i < N; i++) { X[i] = st.proj[i * Kd + x] * s; Y[i] = st.proj[i * Kd + y] * s; } }
+  return (coordCache = { key, X, Y });
 }
 function axisLabels() {
   const e = D.encoders[enc], ax = $("axes").value, v = e.pca_var.map((x) => (x * 100).toFixed(1) + "%");
-  if (ax === "umap") return ["UMAP 1", "UMAP 2"];
+  if (ax === "umap") return [mode === "full" ? "UMAP 1 (full-set layout)" : "UMAP 1", "UMAP 2"];
   if (ax === "pca12") return [`PC1 ${v[0]} (tracks prompt length)`, `PC2 ${v[1]}`];
   if (ax === "pca23") return [`PC2 ${v[1]}`, `PC3 ${v[2]}`];
   const x = +$("xdir").value, y = +$("ydir").value, cs = e.dir_cos[x][y];
   return [`${D.directions[x].name} (sd)`, `${D.directions[y].name} (sd) · cos between axes ${cs.toFixed(2)}`];
 }
+let matchCache = { key: "", set: null };
 function matches() {
   const q = $("search").value.trim().toLowerCase(); if (!q) return null;
-  const set = new Set(); D.prompts.forEach((p, i) => { if (p.t.toLowerCase().includes(q)) set.add(i); }); return set;
+  const key = q + "|" + N; if (matchCache.key === key) return matchCache.set;
+  if (!S.lower || S.lower.length < S.rows) S.lower = S.text.map((t) => t.toLowerCase());
+  const set = new Set(); for (let i = 0; i < N; i++) if (S.lower[i].includes(q)) set.add(i);
+  matchCache = { key, set }; return set;
 }
 function pointColour(i) {
-  const mode = $("colourBy").value, e = D.encoders[enc];
-  if (mode === "dir" && selDir >= 0) return diverge(e.proj[i][selDir]);
-  if (mode === "fid") { if (!e.pool_vs_t5) return C.data; const t = Math.max(0, Math.min(1, (e.pool_vs_t5[i] - 0.8) / 0.2)); return t < 0.5 ? mix(C.pos, C.mid, t * 2) : mix(C.mid, C.neg, (t - 0.5) * 2); }
-  return C["g-" + D.prompts[i].g];
+  const m = $("colourBy").value;
+  if (m === "dir" && selDir >= 0) return diverge(projOf(i, selDir));
+  if (m === "fid") { const f = fidOf(i); if (f == null) return C.data; const t = Math.max(0, Math.min(1, (f - 0.8) / 0.2)); return t < 0.5 ? mix(C.pos, C.mid, t * 2) : mix(C.mid, C.neg, (t - 0.5) * 2); }
+  return C["g-" + group(i)];
+}
+// colours for many points: quantise continuous colourings to 41 steps so points batch into few paths
+function colourKey(i) {
+  const m = $("colourBy").value;
+  if (m === "dir" && selDir >= 0) return "d" + Math.round(Math.max(-1, Math.min(1, projOf(i, selDir) / 2.5)) * 20);
+  if (m === "fid") { const f = fidOf(i); return f == null ? "n" : "f" + Math.round(Math.max(0, Math.min(1, (f - 0.8) / 0.2)) * 40); }
+  return "g" + S.grp[i];
+}
+function keyColour(k, i) {
+  if (k[0] === "d") return diverge(+k.slice(1) / 20 * 2.5);
+  if (k[0] === "f") { const t = +k.slice(1) / 40; return t < 0.5 ? mix(C.pos, C.mid, t * 2) : mix(C.mid, C.neg, (t - 0.5) * 2); }
+  if (k === "n") return C.data;
+  return pointColour(i);
 }
 
 const cv = $("map"), ctx = cv.getContext("2d");
-let W = 0, H = 0, dpr = 1;
+let W = 0, H = 0, dpr = 1, raf = 0;
 function resize() { dpr = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; draw(); }
+function requestDraw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
 function draw() {
-  if (!D) return;
+  if (!D || !N) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const P = coords(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const [x, y] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const { X, Y } = coords(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < N; i++) { const x = X[i], y = Y[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const pad = 36, sx = (W - 2 * pad) / (x1 - x0 || 1), sy = (H - 2 * pad) / (y1 - y0 || 1), s = Math.min(sx, sy);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  screen = P.map(([x, y]) => [W / 2 + ((x - cx) * s) * view.s + view.tx, H / 2 - ((y - cy) * s) * view.s + view.ty]);
-  // zero lines for direction axes
+  if (SX.length !== N) { SX = new Float32Array(N); SY = new Float32Array(N); }
+  for (let i = 0; i < N; i++) { SX[i] = W / 2 + ((X[i] - cx) * s) * view.s + view.tx; SY[i] = H / 2 - ((Y[i] - cy) * s) * view.s + view.ty; }
   if ($("axes").value === "dirs") {
     ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
     const zx = W / 2 + ((0 - cx) * s) * view.s + view.tx, zy = H / 2 - ((0 - cy) * s) * view.s + view.ty;
     ctx.moveTo(zx, 0); ctx.lineTo(zx, H); ctx.moveTo(0, zy); ctx.lineTo(W, zy); ctx.stroke();
   }
-  const m = matches(), showData = $("showData").checked, sprites = $("showSprites").checked;
-  const r = Math.max(2, Math.min(5, 2.4 * Math.sqrt(view.s)));
-  const order = [...Array(N).keys()].sort((a, b) => (D.prompts[a].g === "data") - (D.prompts[b].g === "data")).reverse();
-  for (const i of order) {
-    const p = D.prompts[i]; if (!showData && p.g === "data") continue;
-    const [x, y] = screen[i]; if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
-    ctx.globalAlpha = m ? (m.has(i) ? 1 : 0.12) : (p.g === "data" && $("colourBy").value === "group" ? 0.55 : 0.9);
-    if (sprites && p.th >= 0 && atlas) {
-      const c = D.atlas_cols, sz = 22; ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(atlas, (p.th % c) * 32, Math.floor(p.th / c) * 32, 32, 32, x - sz / 2, y - sz / 2, sz, sz);
-    } else { ctx.fillStyle = pointColour(i); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  const m = matches(), showData = $("showData").checked, sprites = $("showSprites").checked, byGroup = $("colourBy").value === "group";
+  const many = N > 20000, r = Math.max(many ? 1.2 : 2, Math.min(5, (many ? 1.5 : 2.4) * Math.sqrt(view.s)));
+  const dataG = D.groups.indexOf("data");
+  // two layers (data captions under the structured prompts), each batched by colour and alpha
+  for (const layer of [0, 1]) {
+    const paths = new Map();
+    for (let i = 0; i < N; i++) {
+      const isData = S.grp[i] === dataG; if ((layer === 0) !== isData) continue; if (!showData && isData) continue;
+      const x = SX[i], y = SY[i]; if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+      if (sprites && S.th[i] >= 0 && atlas) continue;  // drawn below
+      const alpha = m ? (m.has(i) ? 1 : 0.12) : (isData && byGroup ? (many ? 0.4 : 0.55) : 0.9);
+      const k = colourKey(i) + "@" + alpha; let p = paths.get(k);
+      if (!p) { p = { path: new Path2D(), i, alpha }; paths.set(k, p); }
+      if (many && r < 2) p.path.rect(x - r, y - r, 2 * r, 2 * r); else { p.path.moveTo(x + r, y); p.path.arc(x, y, r, 0, 6.2832); }
+    }
+    for (const [k, p] of paths) { ctx.globalAlpha = p.alpha; ctx.fillStyle = keyColour(k.split("@")[0], p.i); ctx.fill(p.path); }
+  }
+  if (sprites && atlas) {
+    const c = D.atlas_cols, sz = 22; ctx.imageSmoothingEnabled = false;
+    for (let i = 0; i < N; i++) {
+      const th = S.th[i]; if (th < 0 || (!showData && S.grp[i] === dataG)) continue;
+      const x = SX[i], y = SY[i]; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      ctx.globalAlpha = m ? (m.has(i) ? 1 : 0.12) : 1;
+      ctx.drawImage(atlas, (th % c) * 32, Math.floor(th / c) * 32, 32, 32, x - sz / 2, y - sz / 2, sz, sz);
+    }
   }
   ctx.globalAlpha = 1;
   if (selDir >= 0 && $("showPairs").checked) {
     ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.globalAlpha = 0.55;
-    for (const [a, b] of D.directions[selDir].pairs) { const [ax, ay] = screen[a], [bx, by] = screen[b]; arrow(ax, ay, bx, by); }
+    for (const [a, b] of D.directions[selDir].pairs) arrow(SX[a], SY[a], SX[b], SY[b]);
     ctx.globalAlpha = 1;
   }
+  const rr = Math.max(2, r);
   for (const [i, col] of [[hover, C.ink], [pinned, C.accent]]) {
-    if (i < 0) continue; const [x, y] = screen[i]; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke();
+    if (i < 0 || i >= N) continue; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(SX[i], SY[i], rr + 5, 0, 7); ctx.stroke();
   }
-  for (const i of arithHits) { const [x, y] = screen[i]; ctx.strokeStyle = C.pos; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke(); }
+  for (const i of arithHits) { if (i >= N) continue; ctx.strokeStyle = C.pos; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(SX[i], SY[i], rr + 3, 0, 7); ctx.stroke(); }
   const [xl, yl] = axisLabels(); $("xlab").textContent = xl; $("ylab").textContent = yl;
+  $("searchCount").textContent = m ? `${fmt(m.size)} match${m.size === 1 ? "" : "es"}${mode === "default" && !S.full ? " in the default set" : ""}` : "";
   legend();
 }
 function arrow(ax, ay, bx, by) {
@@ -386,73 +518,79 @@ function arrow(ax, ay, bx, by) {
   ctx.moveTo(bx, by); ctx.lineTo(bx - h * Math.cos(a + 0.4), by - h * Math.sin(a + 0.4)); ctx.stroke();
 }
 function legend() {
-  const mode = $("colourBy").value, L = $("legend");
-  if (mode === "dir" && selDir >= 0) {
+  const md = $("colourBy").value, L = $("legend");
+  L.hidden = !$("showLegend").checked; if (L.hidden) return;
+  if (md === "dir" && selDir >= 0) {
     const d = D.directions[selDir];
     L.innerHTML = `<div><b>${esc(d.name)}</b> projection (sd)</div><div class="ramp" style="background:linear-gradient(90deg,${C.neg},${C.mid},${C.pos})"></div><div class="ramp-l"><span>−2.5 ${esc(d.neg)}</span><span>${esc(d.pos)} +2.5</span></div>`;
-  } else if (mode === "fid") {
-    L.innerHTML = D.encoders[enc].pool_vs_t5 ? `<div>cosine to T5Gemma pool</div><div class="ramp" style="background:linear-gradient(90deg,${C.pos},${C.mid},${C.neg})"></div><div class="ramp-l"><span>≤0.80</span><span>1.00</span></div>` : `<div>Pick a Prism encoder to compare with T5Gemma</div>`;
+  } else if (md === "fid") {
+    L.innerHTML = S.enc[enc].fid ? `<div>cosine to T5Gemma pool</div><div class="ramp" style="background:linear-gradient(90deg,${C.pos},${C.mid},${C.neg})"></div><div class="ramp-l"><span>≤0.80</span><span>1.00</span></div>` : `<div>Pick a Prism encoder to compare with T5Gemma</div>`;
   } else {
-    L.innerHTML = GROUPS.map((g) => `<div class="row"><span class="sw" style="background:${C["g-" + g]}"></span>${GROUP_LABEL[g]}</div>`).join("");
+    const cnt = D.group_counts[mode];
+    L.innerHTML = D.groups.map((g) => `<div class="row"><span class="sw" style="background:${C["g-" + g]}"></span>${GROUP_LABEL[g] || g}<span class="lc">${fmt(cnt[g] || 0)}</span></div>`).join("");
   }
 }
-function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
 function sprite(i, size) {
   const c = document.createElement("canvas"); c.className = "spr"; c.width = 32; c.height = 32; c.style.width = c.style.height = size + "px";
-  const th = D.prompts[i].th; if (th >= 0 && atlas) { const x = c.getContext("2d"); x.drawImage(atlas, (th % D.atlas_cols) * 32, Math.floor(th / D.atlas_cols) * 32, 32, 32, 0, 0, 32, 32); }
+  const th = thumb(i); if (th >= 0 && atlas) { const x = c.getContext("2d"); x.drawImage(atlas, (th % D.atlas_cols) * 32, Math.floor(th / D.atlas_cols) * 32, 32, 32, 0, 0, 32, 32); }
   else { c.title = "no render for this prompt"; c.style.opacity = 0.35; }
   return c;
 }
 function nearestPoint(mx, my) {
-  let best = -1, bd = 14 * 14; const showData = $("showData").checked;
-  for (let i = 0; i < N; i++) { if (!showData && D.prompts[i].g === "data") continue; const dx = screen[i][0] - mx, dy = screen[i][1] - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  let best = -1, bd = 14 * 14; const showData = $("showData").checked, dataG = D.groups.indexOf("data");
+  for (let i = 0; i < N; i++) { if (!showData && S.grp[i] === dataG) continue; const dx = SX[i] - mx, dy = SY[i] - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
   return best;
 }
 function showTip(i, mx, my) {
   const tip = $("tip"); if (i < 0) { tip.hidden = true; return; }
-  const e = D.encoders[enc]; tip.innerHTML = ""; tip.appendChild(sprite(i, 64));
+  tip.innerHTML = ""; tip.appendChild(sprite(i, 64));
   const t = document.createElement("div"); t.className = "t";
-  let extra = `group: ${GROUP_LABEL[D.prompts[i].g]}`;
-  if ($("colourBy").value === "dir" && selDir >= 0) extra = `${D.directions[selDir].name}: ${e.proj[i][selDir].toFixed(2)} sd`;
-  if ($("colourBy").value === "fid" && e.pool_vs_t5) extra = `cos to T5Gemma: ${e.pool_vs_t5[i].toFixed(3)}`;
-  t.innerHTML = `${esc(D.prompts[i].t)}<div class="v">${esc(extra)}</div>`; tip.appendChild(t);
+  let extra = `group: ${GROUP_LABEL[group(i)]}`;
+  if ($("colourBy").value === "dir" && selDir >= 0) extra = `${D.directions[selDir].name}: ${projOf(i, selDir).toFixed(2)} sd`;
+  if ($("colourBy").value === "fid" && fidOf(i) != null) extra = `cos to T5Gemma: ${fidOf(i).toFixed(3)}`;
+  t.innerHTML = `${esc(text(i))}<div class="v">${esc(extra)}</div>`; tip.appendChild(t);
   tip.hidden = false; const box = $("mapbox").getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
   let x = mx + 14, y = my + 14; if (x + tw > box.width - 4) x = mx - tw - 14; if (y + th > box.height - 4) y = my - th - 14;
   tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px";
 }
-function inspect(i) {
-  pinned = i; const box = $("insp"); box.innerHTML = ""; if (i < 0) return;
+function inspect(i, noHash) {
+  pinned = i; const box = $("insp"); box.innerHTML = ""; if (i < 0 || i >= N) { pinned = -1; draw(); return; }
   const head = document.createElement("div"); head.className = "insp-head"; head.appendChild(sprite(i, 96));
-  const t = document.createElement("div"); t.style.minWidth = 0; t.innerHTML = `<div>${esc(D.prompts[i].t)}</div><div class="note">${GROUP_LABEL[D.prompts[i].g]} · ${D.encoders[enc].label}</div>`;
+  const t = document.createElement("div"); t.style.minWidth = 0;
+  t.innerHTML = `<div>${esc(text(i))}</div><div class="note">${GROUP_LABEL[group(i)]} · ${D.encoders[enc].label} · prompt #${i}${i >= D.n_default ? " (full set)" : ""}</div>`;
   head.appendChild(t); box.appendChild(head);
+  const links = document.createElement("div"); links.className = "insp-links";
   const tb = document.createElement("button"); tb.type = "button"; tb.className = "linkbtn"; tb.textContent = "Open in the tokenizer viewer";
-  tb.style.marginTop = "6px"; tb.style.fontSize = "12.5px"; tb.addEventListener("click", () => window.tkzOpen && window.tkzOpen(D.prompts[i].t)); t.appendChild(tb);
-  const { tn } = vectors(enc), mx = D.encoders[enc].tok_norm_max, toks = D.prompts[i].tok;
+  tb.addEventListener("click", () => window.tkzOpen && window.tkzOpen(text(i)));
+  const lk = document.createElement("a"); lk.href = "#" + hashFor(i); lk.textContent = "Link to this prompt";
+  links.append(tb, lk); t.appendChild(links);
+  const { pieces, norms } = rowTokens(i), mx = D.encoders[enc].tok_norm_max;
   const tk = document.createElement("div"); tk.className = "toks"; tk.title = "Norm of each token state (template tokens first)";
-  let hi = 0; for (let j = 0; j < toks.length; j++) hi = Math.max(hi, tn[i * 64 + j]);
-  toks.forEach((s, j) => { const v = tn[i * 64 + j]; const el = document.createElement("div"); el.className = "tok";
+  let hi = 0; for (const v of norms) hi = Math.max(hi, v);
+  pieces.forEach((s, j) => { const v = norms[j] || 0; const el = document.createElement("div"); el.className = "tok";
     el.innerHTML = `<i style="height:${Math.round(4 + 40 * v / (hi || 1))}px"></i><span>${esc(s.trim() || "·")}</span>`; el.title = `${s}: |h| = ${(v / 255 * mx).toFixed(1)}`; tk.appendChild(el); });
   box.appendChild(tk);
   const h = document.createElement("h2"); h.textContent = "Nearest prompts"; h.style.marginTop = "12px"; box.appendChild(h);
   box.appendChild(resultList(neighbours(row(i), new Set([i]), 8)));
+  if (!noHash) setHash();
   draw();
 }
 function resultList(res) {
   const ul = document.createElement("ul"); ul.className = "res";
   for (const [s, i] of res) { const li = document.createElement("li"); li.appendChild(sprite(i, 28));
-    li.insertAdjacentHTML("beforeend", `<span class="s">${s.toFixed(3)}</span><span class="x">${esc(D.prompts[i].t)}</span>`);
+    li.insertAdjacentHTML("beforeend", `<span class="s">${s.toFixed(3)}</span><span class="x">${esc(text(i))}</span>`);
     li.addEventListener("click", () => inspect(i)); ul.appendChild(li); }
   return ul;
 }
 let arithHits = [];
 function arith() {
-  const idx = new Map(D.prompts.map((p, i) => [p.t, i])); const out = $("aRes"); out.innerHTML = "";
-  const names = ["aA", "aB", "aC"].map((id) => $(id).value.trim()), ids = names.map((n) => (n ? idx.get(n) : null));
-  const bad = names.filter((n, k) => n && ids[k] === undefined);
-  if (!names[0] || ids[0] === undefined) { out.innerHTML = `<li class="empty">A must be a prompt in the set.</li>`; arithHits = []; draw(); return; }
-  if (bad.length) { out.innerHTML = `<li class="empty">Not in the set: ${bad.map(esc).join(", ")}. Pick from the autocomplete list.</li>`; arithHits = []; draw(); return; }
-  const { d, DV } = vectors(enc), q = Float32Array.from(row(ids[0]));
+  const out = $("aRes"); out.innerHTML = "";
+  const names = ["aA", "aB", "aC"].map((id) => $(id).value.trim()), ids = names.map((n) => (n ? findPrompt(n) : null));
+  const bad = names.filter((n, k) => n && ids[k] === -1);
+  if (!names[0] || ids[0] === -1) { out.innerHTML = `<li class="empty">A must be a prompt in the set.</li>`; arithHits = []; draw(); return; }
+  if (bad.length) { out.innerHTML = `<li class="empty">Not in the loaded set: ${bad.map(esc).join(", ")}. Pick from the autocomplete list.</li>`; arithHits = []; draw(); return; }
+  const d = D.encoders[enc].vec_dims, DV = S.enc[enc].DV, q = row(ids[0]);
   if (ids[1] != null) { const b = row(ids[1]); for (let j = 0; j < d; j++) q[j] -= b[j]; }
   if (ids[2] != null) { const c = row(ids[2]); for (let j = 0; j < d; j++) q[j] += c[j]; }
   const di = $("aD").value, sd = parseFloat($("aS").value) || 0;
@@ -461,15 +599,17 @@ function arith() {
   out.replaceWith(Object.assign(resultList(res), { id: "aRes" })); draw();
 }
 function dirTable() {
-  const e = D.encoders[enc], body = $("dirBody"); body.innerHTML = "";
+  const e = D.encoders[enc], body = $("dirBody"), full = mode === "full"; body.innerHTML = "";
   D.directions.forEach((d, k) => {
     const st = e.dir_stats[k], tr = document.createElement("tr"); tr.setAttribute("aria-selected", k === selDir);
+    const auc = full ? st.auc_full : st.auc, np = full ? st.n_pos_full : st.n_pos, nn = full ? st.n_neg_full : st.n_neg;
     const f = (v, weak) => v == null ? "–" : `<span class="${weak ? "weak" : ""}">${v.toFixed(2)}</span>`;
     tr.innerHTML = `<td>${esc(d.name)}</td><td>${f(st.consistency, st.consistency < 0.7)}</td><td>${f(st.split_half, st.split_half < 0.9)}</td>` +
-      `<td title="${st.n_pos} / ${st.n_neg} captions">${f(st.auc, st.auc != null && st.auc < 0.7)}</td><td>${f(e.dir_vs_t5 ? e.dir_vs_t5[k] : null, e.dir_vs_t5 && e.dir_vs_t5[k] < 0.7)}</td>`;
+      `<td title="${np} / ${nn} captions">${f(auc, auc != null && auc < 0.7)}</td><td>${f(e.dir_vs_t5 ? e.dir_vs_t5[k] : null, e.dir_vs_t5 && e.dir_vs_t5[k] < 0.7)}</td>`;
     tr.addEventListener("click", () => { selDir = k; $("colourBy").value = "dir"; $("cdir").value = k; syncControls(); dirTable(); draw(); });
     body.appendChild(tr);
   });
+  $("aucN").textContent = fmt(D.group_counts[mode].data || 0);
 }
 function syncControls() {
   $("xdirBox").hidden = $("ydirBox").hidden = $("axes").value !== "dirs";
@@ -477,45 +617,142 @@ function syncControls() {
   if ($("colourBy").value === "dir") { if (selDir < 0) selDir = +$("cdir").value; }
 }
 
+// --- default / full set -------------------------------------------------------------------------------------------
+function setMode(m) {
+  mode = m; N = m === "full" ? D.n_full : D.n_default;
+  for (const b of $("setSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.set === m);
+  if (pinned >= N) { pinned = -1; $("insp").innerHTML = `<p class="empty">The pinned prompt is only in the full set.</p>`; }
+  arithHits = arithHits.filter((i) => i < N);
+  view.s = 1; view.tx = view.ty = 0; coordCache.key = ""; matchCache.key = "";
+  dirTable(); setHash();
+  if (pinned >= 0) inspect(pinned, true); else draw();
+}
+function mb(n) { return (n / 1048576).toFixed(1); }
+function loadEncoderFull(key, progress) {
+  const st = S.enc[key];
+  if (st && st.rows >= D.n_full) return Promise.resolve();
+  if (st && st.fullLoading) return st.fullLoading;
+  const files = D.files.full;
+  const p = (async () => {
+    for (const f of files) addEnc(key, await fetchBin(f.enc[key], progress), f.start);
+  })();
+  S.enc[key].fullLoading = p.finally(() => { S.enc[key].fullLoading = null; });
+  return S.enc[key].fullLoading;
+}
+function loadFull() {
+  if (S.full) return Promise.resolve();
+  if (S.fullLoading) return S.fullLoading;
+  const files = D.files.full, total = files.reduce((s, f) => s + f.bytes.common + f.bytes[enc], 0);
+  let got = 0; const t0 = performance.now(), btn = $("setFull"), prog = $("fullProg");
+  btn.disabled = true; prog.hidden = false; prog.max = total; prog.value = 0;
+  const tick = (n) => { got += n; prog.value = got; $("fullStatus").textContent = `Loading the full set… ${mb(got)} / ${mb(total)} MB`; };
+  S.fullLoading = (async () => {
+    for (const f of files) addCommon(await fetchBin(f.common, tick), f.start);
+    await loadEncoderFull(enc, tick);
+    S.full = true; prog.hidden = true; btn.disabled = false; btn.textContent = `Full (${fmt(D.n_full)})`;
+    $("fullStatus").textContent = `Full set: ${fmt(D.n_full)} prompts (${mb(total)} MB, ${((performance.now() - t0) / 1000).toFixed(1)} s). Other encoders load when picked.`;
+    window.atlasTiming = { fullMs: performance.now() - t0, fullBytes: total };
+    setMode("full");
+  })().catch((e) => {
+    S.fullLoading = null; btn.disabled = false; prog.hidden = true; console.error(e);
+    $("fullStatus").innerHTML = `Could not load the full set: ${esc(e.message)}. <button type="button" class="btn" id="fullRetry">Retry</button>`;
+    $("fullRetry").addEventListener("click", loadFull);
+  });
+  return S.fullLoading;
+}
+async function pickEncoder(key) {
+  if (mode === "full" && S.enc[key].rows < D.n_full) {
+    const total = D.files.full.reduce((s, f) => s + f.bytes[key], 0); let got = 0;
+    $("fullStatus").textContent = `Loading ${D.encoders[key].label} for the full set… 0 / ${mb(total)} MB`;
+    try { await loadEncoderFull(key, (n) => { got += n; $("fullStatus").textContent = `Loading ${D.encoders[key].label} for the full set… ${mb(got)} / ${mb(total)} MB`; }); }
+    catch (e) { $("fullStatus").textContent = `Could not load ${D.encoders[key].label}: ${e.message}`; return; }
+    $("fullStatus").textContent = `Full set: ${fmt(D.n_full)} prompts.`;
+  }
+  enc = key; coordCache.key = "";
+  $("encSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.enc === key));
+  dirTable(); arith(); setHash(); if (pinned >= 0) inspect(pinned, true); else draw();
+}
+
+// --- deep links: #p=<prompt index>&enc=<encoder>&set=full&q=<search> ------------------------------------------------
+function hashFor(i) {
+  const p = new URLSearchParams(); if (i >= 0) p.set("p", i); if (enc !== "t5gemma") p.set("enc", enc);
+  if (mode === "full" || i >= D.n_default) p.set("set", "full"); const q = $("search").value.trim(); if (q) p.set("q", q);
+  return p.toString();
+}
+let hashReady = false;
+function setHash() { if (!hashReady) return; const h = hashFor(pinned); if (location.hash.slice(1) !== h && !(location.hash === "#tokenizer" && !h)) history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); }
+async function applyHash() {
+  const h = location.hash.slice(1); if (!h || h === "tokenizer" || !h.includes("=")) return;
+  const p = new URLSearchParams(h), i = p.has("p") ? parseInt(p.get("p"), 10) : -1;
+  if (p.get("enc") && D.encoders[p.get("enc")] && p.get("enc") !== enc) await pickEncoder(p.get("enc"));
+  if (p.get("q") != null) $("search").value = p.get("q");
+  if ((p.get("set") === "full" || i >= D.n_default) && i < D.n_full) { await loadFull(); if (mode !== "full") setMode("full"); }
+  if (i >= 0 && i < N) inspect(i, true); else draw();
+}
+
 async function boot() {
   readColours();
-  const [data, img] = await Promise.all([fetch("data.json").then((r) => { if (!r.ok) throw new Error("data.json " + r.status); return r.json(); }),
-    new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "atlas.png"; })]);
-  D = data; atlas = img; N = D.prompts.length; K = D.directions.length;
+  const t0 = performance.now();
+  const meta = await fetch("meta.json").then((r) => { if (!r.ok) throw new Error("meta.json " + r.status); return r.json(); });
+  D = meta; K = D.directions.length;
+  const img = new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "atlas.png"; });
+  const f = D.files.default, keys = Object.keys(D.encoders);
+  const [common, ...encs] = await Promise.all([fetchBin(f.common), ...keys.map((k) => fetchBin(f.enc[k]))]);
+  addCommon(common, 0); keys.forEach((k, j) => addEnc(k, encs[j], 0));
+  atlas = await img; N = D.n_default;
+  window.atlasTiming = { defaultMs: performance.now() - t0, defaultBytes: Object.values(f.bytes).reduce((a, b) => a + b, 0) };
   const seg = $("encSeg");
-  for (const key of Object.keys(D.encoders)) { const b = document.createElement("button"); b.textContent = D.encoders[key].label; b.setAttribute("aria-pressed", key === enc);
-    b.addEventListener("click", () => { enc = key; seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); dirTable(); arith(); if (pinned >= 0) inspect(pinned); else draw(); }); seg.appendChild(b); }
+  for (const key of keys) { const b = document.createElement("button"); b.type = "button"; b.textContent = D.encoders[key].label; b.dataset.enc = key; b.setAttribute("aria-pressed", key === enc);
+    b.addEventListener("click", () => pickEncoder(key)); seg.appendChild(b); }
   const opts = D.directions.map((d, k) => `<option value="${k}">${esc(d.name)}</option>`).join("");
   $("xdir").innerHTML = $("ydir").innerHTML = $("cdir").innerHTML = opts; $("aD").innerHTML += opts;
   const ix = (n) => D.directions.findIndex((d) => d.name === n);
   $("xdir").value = ix("facing left -> right"); $("ydir").value = ix("cute -> scary"); $("cdir").value = ix("red");
-  $("plist").innerHTML = D.prompts.map((p) => `<option value="${esc(p.t)}">`).join("");
+  $("plist").innerHTML = S.text.slice(0, D.n_default).map((t) => `<option value="${esc(t)}">`).join("");
+  const fullBytes = D.files.full.reduce((s, x) => s + x.bytes.common + x.bytes.t5gemma, 0);
+  $("setFull").textContent = `Load full set (${fmt(D.n_full)})`; $("setDefault").textContent = `Default (${fmt(D.n_default)})`;
+  $("fullStatus").textContent = `The full set adds ${fmt(D.n_full - D.n_default)} prompts, about ${mb(fullBytes)} MB.`;
+  fillCounts();
   $("status").remove(); dirTable(); resize(); arith();
+  hashReady = true; await applyHash();
 }
+function fillCounts() {
+  const g = D.group_counts.default, gf = D.group_counts.full, struct = D.n_default - (g.data || 0);
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const k = el.dataset.count;
+    el.textContent = fmt({ default: D.n_default, full: D.n_full, struct, data: g.data || 0, fullData: gf.data || 0, thumbs: D.n_thumbs }[k] ?? 0);
+  });
+}
+if (window.matchMedia("(max-width: 600px)").matches) $("showLegend").checked = false;
+$("showLegend").addEventListener("change", () => legend());
 for (const id of ["axes", "xdir", "ydir", "showSprites", "showPairs", "showData"]) $(id).addEventListener("change", () => { syncControls(); view.s = 1; view.tx = view.ty = 0; draw(); });
 $("colourBy").addEventListener("change", () => { syncControls(); if ($("colourBy").value !== "dir") selDir = -1; else selDir = +$("cdir").value; dirTable(); draw(); });
 $("cdir").addEventListener("change", () => { selDir = +$("cdir").value; dirTable(); draw(); });
-$("search").addEventListener("input", draw);
+let searchTimer = 0;
+$("search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { draw(); setHash(); }, N > 20000 ? 150 : 0); });
 for (const id of ["aA", "aB", "aC", "aS"]) $(id).addEventListener("change", arith);
 $("aD").addEventListener("change", arith);
+$("setDefault").addEventListener("click", () => { if (mode !== "default") setMode("default"); });
+$("setFull").addEventListener("click", () => { if (S.full) { if (mode !== "full") setMode("full"); } else loadFull(); });
 let drag = null;
 cv.addEventListener("pointerdown", (ev) => { drag = { x: ev.offsetX, y: ev.offsetY, tx: view.tx, ty: view.ty, moved: false }; cv.setPointerCapture(ev.pointerId); });
 cv.addEventListener("pointermove", (ev) => {
-  if (!D) return;
+  if (!D || !N) return;
   if (drag) { const dx = ev.offsetX - drag.x, dy = ev.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-    if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; $("tip").hidden = true; draw(); return; } }
-  const i = nearestPoint(ev.offsetX, ev.offsetY); if (i !== hover) { hover = i; draw(); } showTip(i, ev.offsetX, ev.offsetY);
+    if (drag.moved) { view.tx = drag.tx + dx; view.ty = drag.ty + dy; $("tip").hidden = true; requestDraw(); return; } }
+  const i = nearestPoint(ev.offsetX, ev.offsetY); if (i !== hover) { hover = i; requestDraw(); } showTip(i, ev.offsetX, ev.offsetY);
 });
 cv.addEventListener("pointerup", (ev) => { if (drag && !drag.moved) { const i = nearestPoint(ev.offsetX, ev.offsetY); if (i >= 0) inspect(i); } drag = null; });
-cv.addEventListener("pointerleave", () => { hover = -1; $("tip").hidden = true; draw(); });
+cv.addEventListener("pointerleave", () => { hover = -1; $("tip").hidden = true; requestDraw(); });
 cv.addEventListener("wheel", (ev) => { ev.preventDefault(); const f = Math.exp(-ev.deltaY * 0.0015), mx = ev.offsetX - W / 2, my = ev.offsetY - H / 2;
-  view.tx = mx - (mx - view.tx) * f; view.ty = my - (my - view.ty) * f; view.s *= f; draw(); }, { passive: false });
+  view.tx = mx - (mx - view.tx) * f; view.ty = my - (my - view.ty) * f; view.s *= f; requestDraw(); }, { passive: false });
 cv.addEventListener("dblclick", () => { view.s = 1; view.tx = view.ty = 0; draw(); });
 new ResizeObserver(resize).observe(cv);
 const retheme = () => { readColours(); draw(); };
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
 new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-boot().catch((e) => { $("status").textContent = "Could not load the data files: " + e.message; });
+window.addEventListener("hashchange", () => { if (D) applyHash(); });
+boot().catch((e) => { const s = $("status"); if (s) s.textContent = "Could not load the data files: " + e.message; console.error(e); });
 </script>
 <script>
 "use strict";
@@ -532,6 +769,11 @@ const TKZ = {
   max: 64,
   rareMin: 3,
   cache: "solstice-tokenizer-v1",
+  // Prism's pruned vocabulary: model.safetensors holds `remap` [256000] int64 (Gemma id -> row of the pruned embedding
+  // table; ids outside the table map to the <unk> row). Only the safetensors header and that 2 MB slice are fetched,
+  // with HTTP Range requests. Prism 60M and 140M ship the same remap (checked at build time), so one is read.
+  prismFile: "model.safetensors",
+  prismTensor: "remap",
 };
 const LONG = "knight, a knight in silver plate armour with a blue cape and a gold crown, holding a longsword in the right hand and a round wooden shield with an iron rim in the left, standing on a grassy hill at night under a full moon, small torches flickering on both sides, side view, facing left";
 const EXAMPLES = [
@@ -547,6 +789,7 @@ const escT = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&
 const hex = (n, w) => n.toString(16).toUpperCase().padStart(w, "0");
 const uplus = (ch) => "U+" + hex(ch.codePointAt(0), 4);
 let tok = null, meta = null, loading = null, two = false, timer = 0;
+let prism = null, prismLoading = null, prismErr = null;   // prism = { known: Uint8Array(vocab) 1 = in Prism's table, unkRow, kept, size }
 const st = q("tkzStatus");
 
 function status(html, err) { st.innerHTML = html; st.classList.toggle("err", !!err); }
@@ -587,6 +830,59 @@ function buildMeta(tj) {
   return { unkId, unkPiece, byteFallback: !!tj.model.byte_fallback, special: new Set(added.filter((t) => t.special).map((t) => t.id)),
     size: Math.max(Object.keys(vocab).length, ...added.map((t) => t.id + 1)) };
 }
+async function rangeBytes(url, start, end, label) {
+  const ctl = new AbortController();
+  let r;
+  try { r = await fetch(url, { mode: "cors", credentials: "omit", headers: { Range: `bytes=${start}-${end}` }, signal: ctl.signal }); }
+  catch (e) { throw new Error(`${label} could not be downloaded (network error${navigator.onLine === false ? ", you are offline" : ""})`); }
+  if (r.status !== 206) { ctl.abort(); throw new Error(`${label}: the server did not honour the byte range (HTTP ${r.status})`); }
+  const buf = new Uint8Array(await r.arrayBuffer());
+  if (buf.length !== end - start + 1) throw new Error(`${label}: expected ${end - start + 1} bytes, got ${buf.length}`);
+  return buf;
+}
+async function loadRemapBytes() {
+  // cached as its own entry (a synthetic URL next to the model file), so the slice is fetched once
+  const url = hub(TKZ.prismFile), key = `${url}?atlas-slice=${TKZ.prismTensor}`, cache = await openCache();
+  if (cache) { try { const hit = await cache.match(key); if (hit) return { bytes: new Uint8Array(await hit.arrayBuffer()), cached: true }; } catch (_) { /* no cache */ } }
+  const head = await rangeBytes(url, 0, 7, "Prism model header");
+  const n = Number(new DataView(head.buffer).getBigUint64(0, true));
+  if (!(n > 0 && n < 1e7)) throw new Error("Prism model header: bad length");
+  const hdr = JSON.parse(new TextDecoder().decode(await rangeBytes(url, 8, 8 + n - 1, "Prism model header")));
+  const t = hdr[TKZ.prismTensor];
+  if (!t || t.dtype !== "I64" || t.shape.length !== 1) throw new Error(`Prism model: no int64 ${TKZ.prismTensor} tensor`);
+  const [s, e] = t.data_offsets;
+  if (e - s !== t.shape[0] * 8) throw new Error("Prism model: remap size does not match its shape");
+  const bytes = await rangeBytes(url, 8 + n + s, 8 + n + e - 1, "Prism remap");
+  if (cache) { try { await cache.put(key, new Response(bytes, { headers: { "content-type": "application/octet-stream" } })); } catch (_) { /* quota: fine */ } }
+  return { bytes, cached: false };
+}
+function loadPrism() {
+  if (prism) return Promise.resolve(prism);
+  if (prismLoading) return prismLoading;
+  prismErr = null;
+  prismLoading = (async () => {
+    const { bytes } = await loadRemapBytes();
+    const n = bytes.length / 8, lo = new Int32Array(bytes.buffer, bytes.byteOffset, n * 2);   // little-endian int64: low words
+    const rows = new Int32Array(n); for (let i = 0; i < n; i++) rows[i] = lo[2 * i];
+    // the row out-of-table ids share: remap[<unk>] (id 3); it is also by far the most common value
+    const unkId = meta && meta.unkId >= 0 ? meta.unkId : 3;
+    const unkRow = rows[unkId];
+    const known = new Uint8Array(n); let kept = 0, unkCount = 0;
+    for (let i = 0; i < n; i++) { if (rows[i] !== unkRow) { known[i] = 1; kept++; } else unkCount++; }
+    prism = { known, unkRow, unkId, kept: kept + 1, size: n, unkCount };   // + 1: <unk> itself has a row
+    return prism;
+  })().catch((e) => { prismLoading = null; prismErr = e; console.error(e); throw e; });
+  return prismLoading;
+}
+function prismStatus() {
+  if (prism) return ` · Prism vocabulary ${prism.kept.toLocaleString("en")} of ${prism.size.toLocaleString("en")} pieces`;
+  if (prismErr) return ` · <span class="err">Prism vocabulary unavailable: ${escT(prismErr.message)}</span> <button type="button" class="btn" id="tkzPrismRetry">Retry</button>`;
+  return " · loading Prism's vocabulary…";
+}
+function readyStatus() {
+  status(`Tokenizer ready · ${meta.size.toLocaleString("en")} pieces · unknown id ${meta.unkId} = ${escT(meta.unkPiece)}${meta.byteFallback ? " · byte fallback on" : ""}${prismStatus()}`);
+  const b = q("tkzPrismRetry"); if (b) b.addEventListener("click", () => { loadPrism().then(() => { readyStatus(); render(); }, () => readyStatus()); readyStatus(); });
+}
 function load() {
   if (tok) return Promise.resolve();
   if (loading) return loading;
@@ -602,8 +898,9 @@ function load() {
     status("Building the tokenizer…");
     const tj = await jsonRes.json();
     tok = new mod.Tokenizer(tj, cfg); meta = buildMeta(tj);
-    status(`Tokenizer ready · ${meta.size.toLocaleString("en")} pieces · unknown id ${meta.unkId} = ${escT(meta.unkPiece)}${meta.byteFallback ? " · byte fallback on" : ""}`);
+    readyStatus();
     render();
+    loadPrism().then(() => { readyStatus(); render(); }, () => readyStatus());
   })().catch((e) => {
     loading = null;
     status(`Could not load the tokenizer: ${escT(e.message)}. <button type="button" class="btn" id="tkzRetry">Retry</button>`, true);
@@ -648,7 +945,7 @@ function analyse(text, usePrefix) {
   const preLen = usePrefix ? TKZ.prefix.length - 1 : 0;   // the prefix's trailing space starts the first caption token
   let nPre = 0;
   if (usePrefix) nPre = aligned ? T.filter((t) => t.e <= preLen && t.e >= 0).length : tok.encode(TKZ.prefix.trimEnd(), { add_special_tokens: true }).ids.length;
-  T.forEach((t) => { t.pre = t.k < nPre; t.cut = t.k >= TKZ.max; });
+  T.forEach((t) => { t.pre = t.k < nPre; t.cut = t.k >= TKZ.max; t.punk = !!(prism && t.id !== meta.unkId && t.id < prism.size && !prism.known[t.id]); });
   // words (letters/digits runs) in the caption part and the tokens covering them
   const words = [];
   if (aligned) {
@@ -671,8 +968,25 @@ function analyse(text, usePrefix) {
     if (!bad.has(key)) bad.set(key, { kind: t.kind, ch: t.kind === "unk" ? (t.s >= 0 ? full.slice(t.s, t.e) : "?") : (t.ch || "?"), toks: [], times: 0, at: [], word: t.word ? t.word.text : "" });
     const b = bad.get(key); b.toks.push(t); if (t.kind === "unk" || t.jb === 0) { b.times++; b.at.push(t.k); }
   }
-  return { full, T, words, bad: [...bad.values()], aligned, nPre, total: T.length,
-    nUnk: T.filter((t) => t.kind === "unk").length, nByte: T.filter((t) => t.kind === "byte").length };
+  // tokens Prism does not know, grouped by the word (or character) that produced them
+  const pbad = new Map();
+  for (const t of T) {
+    if (!t.punk) continue;
+    const text = t.word ? t.word.text : (t.kind === "byte" ? (t.ch || "?") : t.p.replace(/▁/g, " ").trim() || t.p);
+    const key = (t.word ? "w:" + t.word.s : t.kind === "byte" ? "b:" + t.s + ":" + text : "p:" + t.k);
+    if (!pbad.has(key)) pbad.set(key, { text, word: !!t.word, toks: [], bytes: 0 });
+    const b = pbad.get(key); b.toks.push(t); if (t.kind === "byte") b.bytes++;
+  }
+  // merge repeats of the same word
+  const pmerged = new Map();
+  for (const b of pbad.values()) {
+    const k = b.text.toLowerCase();
+    if (!pmerged.has(k)) pmerged.set(k, { text: b.text, word: b.word, pieces: [...new Set(b.toks.map((t) => t.kind === "byte" ? hex(t.byte, 2) : t.p))], toks: [], times: 0, bytes: b.bytes > 0 });
+    const m = pmerged.get(k); m.toks.push(...b.toks); m.times++;
+  }
+  return { full, T, words, bad: [...bad.values()], pbad: [...pmerged.values()], aligned, nPre, total: T.length,
+    nUnk: T.filter((t) => t.kind === "unk").length, nByte: T.filter((t) => t.kind === "byte").length,
+    nPunk: T.filter((t) => t.punk).length, nPunkByte: T.filter((t) => t.punk && t.kind === "byte").length };
 }
 
 // --- rendering ------------------------------------------------------------------------------------------------------
@@ -696,19 +1010,21 @@ function readable(t) {
 }
 function label(t) {
   const flags = [t.pre && "prefix", t.kind === "byte" && "byte fallback", t.kind === "unk" && "unknown", t.kind === "spec" && "special token",
-    t.rare && "part of a rare word", t.cut && "past the 64-token limit, dropped"].filter(Boolean);
+    t.rare && "part of a rare word", t.punk && "unknown to Prism (read as <unk>)", t.cut && "past the 64-token limit, dropped"].filter(Boolean);
   return `Token ${t.k + 1}: ${readable(t)}, id ${t.id}${flags.length ? ", " + flags.join(", ") : ""}`;
 }
 function chipHtml(t, showIds) {
   const cls = ["tk", "c" + (t.k % 4)];
+  const showP = t.punk && q("tkzPrism").checked;
   if (t.pre) cls.push("pre"); if (t.rare) cls.push("rare"); if (t.kind !== "norm") cls.push(t.kind); if (t.cut) cls.push("cut");
-  const lab = t.kind === "byte" ? '<span class="lab">⚠ byte</span>' : t.kind === "unk" ? '<span class="lab">unk</span>' : t.kind === "spec" ? '<span class="lab">special</span>' : "";
+  if (showP) cls.push(t.kind === "byte" ? "punkb" : "punk");
+  const lab = t.kind === "byte" ? '<span class="lab">⚠ byte</span>' : t.kind === "unk" ? '<span class="lab">unk</span>' : t.kind === "spec" ? '<span class="lab">special</span>' : showP ? '<span class="lab">✕ Prism</span>' : "";
   const l = escT(label(t));
   return `<button type="button" class="${cls.join(" ")}" data-k="${t.k}" tabindex="-1" title="${l}" aria-label="${l}"><span class="p">${showPiece(t)}</span>${lab}${showIds ? `<span class="n">${t.id}</span>` : ""}</button>`;
 }
 function atlasIndex(text) {
-  if (typeof D === "undefined" || !D) return -1;
-  const s = text.trim(); return D.prompts.findIndex((p) => p.t === s);
+  if (typeof D === "undefined" || !D || typeof findPrompt !== "function") return -1;
+  return findPrompt(text);
 }
 function resultBlock(name, text, other) {
   const usePrefix = q("tkzPrefix").checked, showIds = q("tkzIds").checked;
@@ -719,6 +1035,7 @@ function resultBlock(name, text, other) {
     usePrefix ? `<span>prefix ${R.nPre} · caption ${cap} (room for ${Math.max(0, TKZ.max - R.nPre)})</span>` : `<span>no prefix</span>`,
     `<span class="${R.nUnk ? "warn" : ""}">${R.nUnk ? "⚠ " : ""}${R.nUnk} unknown</span>`,
     `<span class="${R.nByte ? "warn" : ""}">${R.nByte ? "⚠ " : ""}${R.nByte} byte-fallback</span>`,
+    q("tkzPrism").checked ? (prism ? `<span class="${R.nPunk ? "pwarn" : ""}" title="Tokens Prism 60M / 140M read as <unk>: their pruned vocabulary has no row for them">${R.nPunk ? "✕ " : ""}${R.nPunk} Prism-unknown${R.nPunkByte ? ` (${R.nPunkByte} of them byte tokens)` : ""}</span>` : `<span>Prism: ${prismErr ? "unavailable" : "loading…"}</span>`) : "",
     cut > 0 ? `<span class="warn">✂ ${cut} past the limit, dropped</span>` : `<span>${TKZ.max - R.total} to spare</span>`,
     diff != null ? `<span>${diff === 0 ? "same length as A" : `${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"} than A`}</span>` : ""].join("");
   const preW = Math.min(R.nPre, TKZ.max) / TKZ.max * 100, capW = Math.min(cap, TKZ.max - Math.min(R.nPre, TKZ.max)) / TKZ.max * 100;
@@ -744,6 +1061,18 @@ function resultBlock(name, text, other) {
     }
     box.insertAdjacentHTML("beforeend", h + "</ul>");
   }
+  // Prism-unknown list
+  if (q("tkzPrism").checked && R.pbad.length) {
+    let h = `<div class="tkz-sub">Words and characters Prism does not know (read as <code>&lt;unk&gt;</code> by Prism 60M and 140M)</div><ul class="tkz-list">`;
+    for (const b of R.pbad.slice(0, 16)) {
+      const n = b.toks.length / Math.max(1, b.times);
+      h += `<li><span class="tk ${b.bytes ? "byte punkb" : "punk"}" aria-hidden="true"><span class="p">✕</span></span><b>${escT(b.text)}</b>` +
+        `<span>${n === 1 ? "1 token" : n + " tokens"}${b.bytes ? " (byte fallback)" : ""}: <code>${escT(b.pieces.join(" "))}</code></span>` +
+        `<span class="note" style="margin:0">${b.times}× · token${b.toks.length > 1 ? "s" : ""} ${b.toks.map((t) => t.k + 1).join(", ")}</span>` +
+        (b.word ? `<button type="button" class="linkbtn" data-find="${escT(b.text)}">find in map</button>` : "") + `</li>`;
+    }
+    box.insertAdjacentHTML("beforeend", h + "</ul>" + (R.pbad.length > 16 ? `<p class="note">and ${R.pbad.length - 16} more</p>` : ""));
+  }
   // split words
   const split = R.words.filter((w) => w.n >= 2 && /\p{L}/u.test(w.text) && !w.toks.some((k) => R.T[k].kind === "byte" || R.T[k].kind === "unk"));
   const seen = new Set(), uniq = split.filter((w) => !seen.has(w.text.toLowerCase()) && seen.add(w.text.toLowerCase())).sort((a, b) => b.n - a.n);
@@ -757,10 +1086,10 @@ function resultBlock(name, text, other) {
   // atlas link
   const ai = atlasIndex(text);
   if (ai >= 0) {
-    const p = D.prompts[ai], pieces = R.T.map((t) => t.p.replace(/▁/g, " "));
-    const agree = usePrefix && JSON.stringify(pieces.slice(0, p.tok.length)) === JSON.stringify(p.tok);
+    const stored = rowTokens(ai).pieces, pieces = R.T.map((t) => t.p.replace(/▁/g, " "));
+    const agree = usePrefix && JSON.stringify(pieces.slice(0, stored.length)) === JSON.stringify(stored);
     const row = document.createElement("div"); row.className = "tkz-atlas";
-    if (p.th >= 0) row.appendChild(sprite(ai, 40));
+    if (thumb(ai) >= 0) row.appendChild(sprite(ai, 40));
     row.insertAdjacentHTML("beforeend", `<span>This prompt is in the atlas.</span><button type="button" class="linkbtn" data-pin="${ai}">Pin it in the map</button>` +
       (usePrefix ? `<span class="note" style="margin:0">${agree ? "Pieces match the atlas build." : "Pieces differ from the atlas build."}</span>` : ""));
     box.appendChild(row);
@@ -776,6 +1105,7 @@ function select(box, k) {
   if (t.pre) h += " · prefix"; if (t.cut) h += " · past the limit, dropped";
   if (t.kind === "byte") h += " · byte fallback: this character is not a vocabulary piece, so it is spelled as UTF-8 bytes";
   if (t.kind === "unk") h += " · unknown token: the text it covers is lost";
+  if (t.punk) h += ` · <span style="color:var(--prism)">unknown to Prism: Prism 60M / 140M read it as &lt;unk&gt;</span>`;
   if (t.word) h += ` · word "${escT(t.word.text)}" = ${t.word.toks.length} piece${t.word.toks.length > 1 ? "s" : ""} <button type="button" class="linkbtn" data-find="${escT(t.word.text)}">find in map</button>`;
   box.querySelector(".tkz-detail").innerHTML = h;
 }
@@ -804,7 +1134,7 @@ for (const ex of EXAMPLES) {
 }
 q("tkzOne").addEventListener("click", () => setMode(false));
 q("tkzTwo").addEventListener("click", () => setMode(true));
-for (const id of ["tkzPrefix", "tkzIds"]) q(id).addEventListener("change", render);
+for (const id of ["tkzPrefix", "tkzIds", "tkzPrism"]) q(id).addEventListener("change", render);
 for (const id of ["tkzA", "tkzB"]) {
   q(id).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(render, 90); });
   q(id).addEventListener("focus", load);
@@ -843,7 +1173,9 @@ else if ("IntersectionObserver" in window) {
   io.observe(q("tokenizer"));
 } else load();
 window.addEventListener("hashchange", () => { if (location.hash === "#tokenizer") load(); });
-window.tkzDebug = { load, analyse: (t, p = true) => { const R = analyse(t, p); return { ids: R.T.map((x) => x.id), pieces: R.T.map((x) => x.p), nUnk: R.nUnk, nByte: R.nByte, nPre: R.nPre, aligned: R.aligned, bad: R.bad.map((b) => ({ ch: b.ch, kind: b.kind, n: b.toks.length })) }; },
+window.tkzDebug = { load, loadPrism, prism: () => prism && { unkRow: prism.unkRow, kept: prism.kept, size: prism.size, unkCount: prism.unkCount },
+  analyse: (t, p = true) => { const R = analyse(t, p); return { ids: R.T.map((x) => x.id), pieces: R.T.map((x) => x.p), nUnk: R.nUnk, nByte: R.nByte, nPre: R.nPre, aligned: R.aligned,
+    bad: R.bad.map((b) => ({ ch: b.ch, kind: b.kind, n: b.toks.length })), punk: R.T.filter((x) => x.punk).map((x) => x.k), pwords: R.pbad.map((b) => b.text) }; },
   encode: (t) => Array.from(tok.encode(t, { add_special_tokens: true }).ids) };
 })();
 </script>
