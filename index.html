@@ -109,11 +109,72 @@ footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line);
 footer h2 { color: var(--ink); }
 footer p { margin: 0 0 8px; }
 footer ul { margin: 0 0 8px; padding-left: 18px; }
+/* Tokenizer viewer */
+.tkz { margin-top: 16px; }
+.tkz-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; }
+.tkz-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; margin: 10px 0; }
+.tkz-inputs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.tkz-inputs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .tkz-inputs.two { grid-template-columns: minmax(0, 1fr); } }
+.tkz textarea { font: inherit; font-family: var(--font-mono); font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; width: 100%; min-height: 4.5em; resize: vertical; }
+.tkz textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tkz-ex { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0 10px; }
+.tkz-ex > span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-right: 2px; }
+.btn { font: inherit; font-size: 12.5px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+.btn:hover { background: var(--grid); }
+.tkz-status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-height: 1.6em; }
+.tkz-status.err { color: var(--pos); }
+.tkz-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 8px; }
+.tkz-out.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .tkz-out.two { grid-template-columns: minmax(0, 1fr); } }
+.tkz-res { min-width: 0; }
+.tkz-res h3 { font-family: var(--font-display); font-weight: 600; font-size: 0.9rem; margin: 0 0 6px; }
+.tkz-sum { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.tkz-sum b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.tkz-sum .warn { color: var(--pos); font-weight: 500; }
+.meter { position: relative; height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; margin-bottom: 8px; }
+.meter i { position: absolute; top: 0; bottom: 0; left: 0; }
+.meter .pre { background: var(--mid); }
+.meter .cap { background: var(--accent); }
+.meter.over .cap { background: var(--pos); }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; align-items: stretch; }
+.tk { font: inherit; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink); border: 1px solid transparent; border-radius: 4px;
+  padding: 1px 4px; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 1.6em; max-width: 100%;
+  line-height: 1.3; overflow-wrap: anywhere; position: relative; }
+.tk .p { white-space: pre-wrap; }
+.tk .sp { color: var(--muted); }
+.tk .n { font-size: 10px; color: var(--muted); }
+.tk .lab { font-size: 9.5px; font-family: var(--font-body); font-weight: 600; letter-spacing: 0.02em; }
+.tk.c0 { background: color-mix(in srgb, var(--g-view) 15%, var(--panel)); }
+.tk.c1 { background: color-mix(in srgb, var(--g-size) 17%, var(--panel)); }
+.tk.c2 { background: color-mix(in srgb, var(--g-time) 15%, var(--panel)); }
+.tk.c3 { background: color-mix(in srgb, var(--g-era) 18%, var(--panel)); }
+.tk.pre { background: var(--panel); border: 1px dashed var(--mid); color: var(--muted); }
+.tk.rare { box-shadow: inset 0 -3px 0 var(--accent); }
+.tk.byte { background: color-mix(in srgb, var(--pos) 14%, var(--panel)); border: 2px solid var(--pos); }
+.tk.unk { background: var(--pos); color: var(--panel); border: 2px solid var(--pos); }
+.tk.unk .n, .tk.unk .sp { color: var(--panel); }
+.tk.spec { border: 2px dotted var(--ink); }
+.tk.cut { opacity: 0.5; text-decoration: line-through; background: repeating-linear-gradient(135deg, var(--grid) 0 4px, var(--panel) 4px 8px); border: 1px solid var(--line); }
+.tk.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cutline { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--pos); font-weight: 500; margin: 3px 0; }
+.cutline::before, .cutline::after { content: ""; flex: 1; border-top: 2px dashed var(--pos); }
+.tkz-detail { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-height: 1.5em; margin-top: 6px; overflow-wrap: anywhere; }
+.tkz-detail b { color: var(--ink); font-weight: 500; }
+.tkz-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; }
+.tkz-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-width: 0; }
+.tkz-list code { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.tkz-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 10px 0 2px; }
+.tkz-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); margin-top: 10px; align-items: center; }
+.tkz-legend .tk { cursor: default; font-size: 11px; }
+.tkz-atlas { display: flex; gap: 8px; align-items: center; font-size: 12.5px; margin-top: 8px; flex-wrap: wrap; }
+.linkbtn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<nav class="topline" aria-label="Solstice links"><b>Solstice</b><a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art">Solstice 62M model</a><a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a><a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b">Prism 140M</a><a href="https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu">WebGPU playground</a></nav>
+<nav class="topline" aria-label="Solstice links"><b>Solstice</b><a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art">Solstice 62M model</a><a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a><a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b">Prism 140M</a><a href="https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu">WebGPU playground</a><a href="#tokenizer">Tokenizer viewer</a></nav>
 
 <header>
   <h1>Solstice Embedding Atlas</h1>
@@ -171,6 +232,37 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
     </section>
   </aside>
 </div>
+
+<section class="card tkz" id="tokenizer" aria-labelledby="tkzTitle">
+  <div class="tkz-head">
+    <h2 id="tkzTitle">Tokenizer</h2>
+    <div class="tkz-status" id="tkzStatus" role="status" aria-live="polite">The tokenizer loads when you reach this panel.</div>
+  </div>
+  <p class="note" style="margin-top:0">How Solstice's text encoder splits a prompt: the T5Gemma tokenizer (SentencePiece BPE, 256k pieces), no start or end token, and only the first <b>64</b> tokens are read. Everything after token 64 is cut off before the encoder sees it. Loaded in your browser from the <a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a> repo, which ships the same tokenizer as T5Gemma 2B.</p>
+  <div class="tkz-controls">
+    <div class="ctl"><span>Mode</span><div class="seg" role="group" aria-label="Tokenizer mode">
+      <button type="button" id="tkzOne" aria-pressed="true">One prompt</button><button type="button" id="tkzTwo" aria-pressed="false">Compare two</button></div></div>
+    <div class="ctl"><span>Options</span><div style="display:flex;gap:12px;flex-wrap:wrap">
+      <label class="chk"><input type="checkbox" id="tkzPrefix" checked><span>add <code style="white-space:pre">pixel art, 32px, </code> as generate.py does</span></label>
+      <label class="chk"><input type="checkbox" id="tkzIds"> show ids</label></div></div>
+  </div>
+  <div class="tkz-ex" id="tkzEx"><span>Examples</span></div>
+  <div class="tkz-inputs" id="tkzInputs">
+    <label class="ctl"><span>Prompt <span class="tkz-ab" hidden>A</span></span><textarea id="tkzA" rows="3" maxlength="4000" spellcheck="false" autocomplete="off">airplane, a yellow propeller airplane with a blue cockpit window, short wings and a tail fin, side view, facing right</textarea></label>
+    <label class="ctl" id="tkzBBox" hidden><span>Prompt B</span><textarea id="tkzB" rows="3" maxlength="4000" spellcheck="false" autocomplete="off">red potion bottle</textarea></label>
+  </div>
+  <div class="tkz-out" id="tkzOut"></div>
+  <div class="tkz-legend" aria-label="Legend">
+    <span class="tk c0">piece</span><span class="tk c1">piece</span> alternate shades mark token boundaries
+    <span class="tk pre">pixel</span> prefix
+    <span class="tk c0"><span class="p"><span class="sp">␣</span>red</span></span> ␣ = starts with a space (SentencePiece ▁)
+    <span class="tk c0 rare">dar</span> word split into 3+ pieces
+    <span class="tk byte"><span class="p">F0</span><span class="lab">⚠ byte</span></span> byte fallback (character not in the vocabulary)
+    <span class="tk unk"><span class="p">?</span><span class="lab">unk</span></span> unknown token
+    <span class="tk cut">cut</span> past the 64-token limit, dropped
+  </div>
+  <p class="note">Tokens are buttons: hover, focus or tap one for its id and word; arrow keys move between them. Nothing you type leaves your browser; the only downloads are the tokenizer files from Hugging Face (about 33 MB, once, then cached) and the tokenizers.js library from jsDelivr.</p>
+</section>
 
 <footer>
   <h2>How this was made</h2>
@@ -334,6 +426,8 @@ function inspect(i) {
   const head = document.createElement("div"); head.className = "insp-head"; head.appendChild(sprite(i, 96));
   const t = document.createElement("div"); t.style.minWidth = 0; t.innerHTML = `<div>${esc(D.prompts[i].t)}</div><div class="note">${GROUP_LABEL[D.prompts[i].g]} · ${D.encoders[enc].label}</div>`;
   head.appendChild(t); box.appendChild(head);
+  const tb = document.createElement("button"); tb.type = "button"; tb.className = "linkbtn"; tb.textContent = "Open in the tokenizer viewer";
+  tb.style.marginTop = "6px"; tb.style.fontSize = "12.5px"; tb.addEventListener("click", () => window.tkzOpen && window.tkzOpen(D.prompts[i].t)); t.appendChild(tb);
   const { tn } = vectors(enc), mx = D.encoders[enc].tok_norm_max, toks = D.prompts[i].tok;
   const tk = document.createElement("div"); tk.className = "toks"; tk.title = "Norm of each token state (template tokens first)";
   let hi = 0; for (let j = 0; j < toks.length; j++) hi = Math.max(hi, tn[i * 64 + j]);
@@ -422,6 +516,336 @@ const retheme = () => { readColours(); draw(); };
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
 new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 boot().catch((e) => { $("status").textContent = "Could not load the data files: " + e.message; });
+</script>
+<script>
+"use strict";
+// Tokenizer viewer. Uses the tokenizer exactly as generate.py does: T5Gemma's Gemma tokenizer (fetched at runtime from the
+// ungated Prism 60M repo, pinned to the revision generate.py uses), prompt template "pixel art, 32px, <caption>",
+// no BOS/EOS, right padding/truncation to 64 tokens. Nothing is vendored: the tokenizer files stay on Hugging Face.
+(() => {
+const TKZ = {
+  repo: "ThalisAI/solstice-prism-60m-t5gemma2b",
+  rev: "7ad3eea2abb2c4c181ad48a847303baf5f6181a8",
+  lib: "https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0/dist/tokenizers.min.mjs",
+  libSri: "sha384-Tl2lMbeE3RCGFLOUGQ7LhvaagysxiOw/9dulz2sD6jxNa1MckRJQBbYdVHhOoqEs",
+  prefix: "pixel art, 32px, ",
+  max: 64,
+  rareMin: 3,
+  cache: "solstice-tokenizer-v1",
+};
+const LONG = "knight, a knight in silver plate armour with a blue cape and a gold crown, holding a longsword in the right hand and a round wooden shield with an iron rim in the left, standing on a grassy hill at night under a full moon, small torches flickering on both sides, side view, facing left";
+const EXAMPLES = [
+  { label: "Short caption", a: "red potion bottle" },
+  { label: "Long caption (cut off)", a: LONG },
+  { label: "Rare words", a: "a gonfalon, a brigandine and a caltrop, chiaroscuro, bioluminescent axolotl" },
+  { label: "Emoji and rare scripts", a: "dragon 🐉 with sparkles ✨, hieroglyph 𓀀, cuneiform 𒀀 and runes ᚠᚢᚦ" },
+  { label: "Bare name vs long caption", a: "knight", b: LONG, two: true },
+];
+const hub = (f) => `https://huggingface.co/${TKZ.repo}/resolve/${TKZ.rev}/${f}`;
+const q = (id) => document.getElementById(id);
+const escT = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hex = (n, w) => n.toString(16).toUpperCase().padStart(w, "0");
+const uplus = (ch) => "U+" + hex(ch.codePointAt(0), 4);
+let tok = null, meta = null, loading = null, two = false, timer = 0;
+const st = q("tkzStatus");
+
+function status(html, err) { st.innerHTML = html; st.classList.toggle("err", !!err); }
+
+async function openCache() { try { return await caches.open(TKZ.cache); } catch (_) { return null; } }
+async function cachedFetch(url, label, onProgress) {
+  const cache = await openCache();
+  if (cache) { try { const hit = await cache.match(url); if (hit) return hit; } catch (_) { /* no cache */ } }
+  let r;
+  try { r = await fetch(url, { mode: "cors", credentials: "omit" }); }
+  catch (e) { throw new Error(`${label} could not be downloaded (network error${navigator.onLine === false ? ", you are offline" : ""})`); }
+  if (!r.ok) throw new Error(`${label}: HTTP ${r.status}`);
+  const total = +r.headers.get("content-length") || 0, type = r.headers.get("content-type") || "application/octet-stream";
+  let blob;
+  if (r.body && r.body.getReader) {
+    const reader = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; if (onProgress) onProgress(got, total); }
+    blob = new Blob(parts, { type });
+  } else blob = await r.blob();
+  const res = new Response(blob, { headers: { "content-type": type } });
+  if (cache) { try { await cache.put(url, res.clone()); } catch (_) { /* quota: fine */ } }
+  return res;
+}
+async function importPinned() {
+  const code = await (await cachedFetch(TKZ.lib, "tokenizers.js")).text();
+  if (!(window.crypto && crypto.subtle)) throw new Error("this page needs HTTPS (or localhost) to verify the tokenizer library");
+  const dig = new Uint8Array(await crypto.subtle.digest("SHA-384", new TextEncoder().encode(code)));
+  const sri = "sha384-" + btoa(String.fromCharCode(...dig));
+  if (sri !== TKZ.libSri) { try { (await openCache())?.delete(TKZ.lib); } catch (_) { /* ignore */ } throw new Error("tokenizers.js failed its integrity check"); }
+  const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+  try { return await import(url); } finally { URL.revokeObjectURL(url); }
+}
+function buildMeta(tj) {
+  const vocab = tj.model.vocab || {}, added = tj.added_tokens || [];
+  const unkPiece = tj.model.unk_token;
+  let unkId = unkPiece != null ? vocab[unkPiece] : undefined;
+  if (unkId === undefined) { const a = added.find((t) => t.content === unkPiece); unkId = a ? a.id : -1; }
+  return { unkId, unkPiece, byteFallback: !!tj.model.byte_fallback, special: new Set(added.filter((t) => t.special).map((t) => t.id)),
+    size: Math.max(Object.keys(vocab).length, ...added.map((t) => t.id + 1)) };
+}
+function load() {
+  if (tok) return Promise.resolve();
+  if (loading) return loading;
+  const mb = (n) => (n / 1048576).toFixed(1);
+  loading = (async () => {
+    status("Loading the tokenizer…");
+    const mod = await importPinned();
+    const [cfgRes, jsonRes] = await Promise.all([
+      cachedFetch(hub("tokenizer_config.json"), "tokenizer_config.json"),
+      cachedFetch(hub("tokenizer.json"), "tokenizer.json", (g, t) => status(`Downloading tokenizer.json from Hugging Face… ${mb(g)}${t ? " / " + mb(t) : ""} MB`)),
+    ]);
+    const cfg = await cfgRes.json();
+    status("Building the tokenizer…");
+    const tj = await jsonRes.json();
+    tok = new mod.Tokenizer(tj, cfg); meta = buildMeta(tj);
+    status(`Tokenizer ready · ${meta.size.toLocaleString("en")} pieces · unknown id ${meta.unkId} = ${escT(meta.unkPiece)}${meta.byteFallback ? " · byte fallback on" : ""}`);
+    render();
+  })().catch((e) => {
+    loading = null;
+    status(`Could not load the tokenizer: ${escT(e.message)}. <button type="button" class="btn" id="tkzRetry">Retry</button>`, true);
+    q("tkzRetry").addEventListener("click", load);
+    console.error(e);
+  });
+  return loading;
+}
+
+// --- analysis -------------------------------------------------------------------------------------------------------
+function analyse(text, usePrefix) {
+  const full = (usePrefix ? TKZ.prefix : "") + text;
+  const enc = tok.encode(full, { add_special_tokens: true });
+  const ids = Array.from(enc.ids), pieces = enc.tokens;
+  const norm = full.replace(/ /g, "▁");   // the tokenizer's only normalizer: " " -> "▁" (same length)
+  const T = ids.map((id, k) => ({ k, id, p: pieces[k], s: -1, e: -1, kind: "norm" }));
+  const byteRe = /^<0x([0-9A-F]{2})>$/;
+  let pos = 0, aligned = true;
+  for (let k = 0; k < T.length; k++) {
+    const t = T[k], m = meta.byteFallback ? byteRe.exec(t.p) : null;
+    if (meta.special.has(t.id) && t.id !== meta.unkId) t.kind = "spec";
+    if (t.id === meta.unkId) {
+      t.kind = "unk"; t.s = pos;
+      const nx = T[k + 1]; let end = norm.length;
+      if (nx && !byteRe.test(nx.p)) { const f = norm.indexOf(nx.p, pos + 1); if (f > pos) end = f; }
+      t.e = end; pos = end; continue;
+    }
+    if (m && !norm.startsWith(t.p, pos)) {
+      // one UTF-8 character spread over n byte tokens
+      const lead = parseInt(m[1], 16), n = lead < 0x80 ? 1 : lead >= 0xf0 ? 4 : lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 1;
+      const run = T.slice(k, k + n), bytes = run.map((r) => { const mm = byteRe.exec(r.p); return mm ? parseInt(mm[1], 16) : -1; });
+      const ch = bytes.includes(-1) ? "" : new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(bytes));
+      const ok = ch && norm.startsWith(ch, pos);
+      run.forEach((r, j) => { r.kind = "byte"; r.byte = bytes[j]; r.nb = n; r.jb = j; r.ch = ch; r.s = ok ? pos : -1; r.e = ok ? pos + ch.length : -1; });
+      if (ok) pos += ch.length; else aligned = false;
+      k += n - 1; continue;
+    }
+    if (norm.startsWith(t.p, pos)) { t.s = pos; t.e = pos + t.p.length; pos = t.e; }
+    else aligned = false;
+  }
+  if (pos !== norm.length) aligned = false;
+  const preLen = usePrefix ? TKZ.prefix.length - 1 : 0;   // the prefix's trailing space starts the first caption token
+  let nPre = 0;
+  if (usePrefix) nPre = aligned ? T.filter((t) => t.e <= preLen && t.e >= 0).length : tok.encode(TKZ.prefix.trimEnd(), { add_special_tokens: true }).ids.length;
+  T.forEach((t) => { t.pre = t.k < nPre; t.cut = t.k >= TKZ.max; });
+  // words (letters/digits runs) in the caption part and the tokens covering them
+  const words = [];
+  if (aligned) {
+    const wre = /[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu; let mm;
+    while ((mm = wre.exec(full))) {
+      const ws = mm.index, we = ws + mm[0].length; if (ws < preLen) continue;
+      const cover = T.filter((t) => t.s >= 0 && t.s < we && t.e > ws);
+      const counted = cover.filter((t) => !/^▁?\p{Nd}$/u.test(t.p));   // digits are always one token each
+      const w = { text: mm[0], s: ws, e: we, toks: cover.map((t) => t.k), n: counted.length };
+      cover.forEach((t) => { if (!t.word) t.word = w; });
+      if (w.n >= TKZ.rareMin && /\p{L}/u.test(w.text) && !cover.some((t) => t.kind === "byte" || t.kind === "unk")) cover.forEach((t) => { t.rare = true; });
+      words.push(w);
+    }
+  }
+  // unknown / byte-fallback characters
+  const bad = new Map();
+  for (const t of T) {
+    if (t.kind !== "byte" && t.kind !== "unk") continue;
+    const key = t.kind === "unk" ? "unk:" + t.s : "b:" + (t.ch || "?");
+    if (!bad.has(key)) bad.set(key, { kind: t.kind, ch: t.kind === "unk" ? (t.s >= 0 ? full.slice(t.s, t.e) : "?") : (t.ch || "?"), toks: [], times: 0, at: [], word: t.word ? t.word.text : "" });
+    const b = bad.get(key); b.toks.push(t); if (t.kind === "unk" || t.jb === 0) { b.times++; b.at.push(t.k); }
+  }
+  return { full, T, words, bad: [...bad.values()], aligned, nPre, total: T.length,
+    nUnk: T.filter((t) => t.kind === "unk").length, nByte: T.filter((t) => t.kind === "byte").length };
+}
+
+// --- rendering ------------------------------------------------------------------------------------------------------
+function showPiece(t) {
+  if (t.kind === "byte") return escT(hex(t.byte, 2));
+  if (t.kind === "unk") return "?";
+  let out = "";
+  for (const ch of t.p) {
+    if (ch === "▁") out += '<span class="sp" aria-hidden="true">␣</span>';
+    else if (ch === "\t") out += '<span class="sp">⇥</span>';
+    else if (ch === "\n" || ch === "\r") out += '<span class="sp">↵</span>';
+    else if (/[\p{C}\p{Z}]/u.test(ch)) out += `<span class="sp">${uplus(ch)}</span>`;
+    else out += escT(ch);
+  }
+  return out;
+}
+function readable(t) {
+  if (t.kind === "byte") return `byte 0x${hex(t.byte, 2)} (${t.jb + 1} of ${t.nb} for ${t.ch ? `"${t.ch}" ${uplus(t.ch)}` : "a character"})`;
+  if (t.kind === "unk") return `unknown token ${meta.unkPiece}`;
+  return '"' + t.p.replace(/▁/g, "␣").replace(/[\p{C}]/gu, (c) => uplus(c)) + '"';
+}
+function label(t) {
+  const flags = [t.pre && "prefix", t.kind === "byte" && "byte fallback", t.kind === "unk" && "unknown", t.kind === "spec" && "special token",
+    t.rare && "part of a rare word", t.cut && "past the 64-token limit, dropped"].filter(Boolean);
+  return `Token ${t.k + 1}: ${readable(t)}, id ${t.id}${flags.length ? ", " + flags.join(", ") : ""}`;
+}
+function chipHtml(t, showIds) {
+  const cls = ["tk", "c" + (t.k % 4)];
+  if (t.pre) cls.push("pre"); if (t.rare) cls.push("rare"); if (t.kind !== "norm") cls.push(t.kind); if (t.cut) cls.push("cut");
+  const lab = t.kind === "byte" ? '<span class="lab">⚠ byte</span>' : t.kind === "unk" ? '<span class="lab">unk</span>' : t.kind === "spec" ? '<span class="lab">special</span>' : "";
+  const l = escT(label(t));
+  return `<button type="button" class="${cls.join(" ")}" data-k="${t.k}" tabindex="-1" title="${l}" aria-label="${l}"><span class="p">${showPiece(t)}</span>${lab}${showIds ? `<span class="n">${t.id}</span>` : ""}</button>`;
+}
+function atlasIndex(text) {
+  if (typeof D === "undefined" || !D) return -1;
+  const s = text.trim(); return D.prompts.findIndex((p) => p.t === s);
+}
+function resultBlock(name, text, other) {
+  const usePrefix = q("tkzPrefix").checked, showIds = q("tkzIds").checked;
+  const R = analyse(text, usePrefix), box = document.createElement("div"); box.className = "tkz-res";
+  const kept = Math.min(R.total, TKZ.max), cut = R.total - kept, cap = R.total - R.nPre;
+  const diff = other != null ? R.total - other : null;
+  const sum = [`<span><b>${R.total}</b> / ${TKZ.max} tokens</span>`,
+    usePrefix ? `<span>prefix ${R.nPre} · caption ${cap} (room for ${Math.max(0, TKZ.max - R.nPre)})</span>` : `<span>no prefix</span>`,
+    `<span class="${R.nUnk ? "warn" : ""}">${R.nUnk ? "⚠ " : ""}${R.nUnk} unknown</span>`,
+    `<span class="${R.nByte ? "warn" : ""}">${R.nByte ? "⚠ " : ""}${R.nByte} byte-fallback</span>`,
+    cut > 0 ? `<span class="warn">✂ ${cut} past the limit, dropped</span>` : `<span>${TKZ.max - R.total} to spare</span>`,
+    diff != null ? `<span>${diff === 0 ? "same length as A" : `${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"} than A`}</span>` : ""].join("");
+  const preW = Math.min(R.nPre, TKZ.max) / TKZ.max * 100, capW = Math.min(cap, TKZ.max - Math.min(R.nPre, TKZ.max)) / TKZ.max * 100;
+  let chips = "";
+  for (const t of R.T) {
+    if (t.k === TKZ.max) chips += `<div class="cutline" role="separator">64-token limit · ${cut} token${cut === 1 ? "" : "s"} below never reach the encoder</div>`;
+    chips += chipHtml(t, showIds);
+  }
+  box.innerHTML = (name ? `<h3>Prompt ${name}</h3>` : "") +
+    `<div class="tkz-sum">${sum}</div>` +
+    `<div class="meter${cut > 0 ? " over" : ""}" role="img" aria-label="${kept} of ${TKZ.max} token positions used"><i class="pre" style="width:${preW}%"></i><i class="cap" style="left:${preW}%;width:${capW}%"></i></div>` +
+    `<div class="chips" role="group" aria-label="Tokens${name ? " of prompt " + name : ""}">${chips || '<span class="empty">No tokens: the prompt is empty.</span>'}</div>` +
+    `<div class="tkz-detail" aria-live="polite"></div>`;
+  const first = box.querySelector(".tk"); if (first) first.tabIndex = 0;
+  // unknown / byte-fallback list
+  if (R.bad.length) {
+    let h = `<div class="tkz-sub">Characters the vocabulary does not know</div><ul class="tkz-list">`;
+    for (const b of R.bad) {
+      const pcs = b.toks.slice(0, b.kind === "unk" ? 1 : b.toks.length / Math.max(1, b.times)).map((t) => t.kind === "unk" ? meta.unkPiece : t.p).join(" ");
+      h += `<li><span class="tk ${b.kind}" aria-hidden="true"><span class="p">${b.kind === "unk" ? "?" : "⚠"}</span></span><code>${escT(b.ch)}</code><span>${[...b.ch].map(uplus).join(" ")}</span>` +
+        `<span>${b.kind === "unk" ? "unknown token" : `${b.toks.length / Math.max(1, b.times)} byte tokens`} <code>${escT(pcs)}</code></span>` +
+        `<span class="note" style="margin:0">${b.times}× · token${b.at.length > 1 ? "s" : ""} ${b.at.map((k) => k + 1).join(", ")}${b.word && b.word !== b.ch ? ` · in "${escT(b.word)}"` : ""}</span></li>`;
+    }
+    box.insertAdjacentHTML("beforeend", h + "</ul>");
+  }
+  // split words
+  const split = R.words.filter((w) => w.n >= 2 && /\p{L}/u.test(w.text) && !w.toks.some((k) => R.T[k].kind === "byte" || R.T[k].kind === "unk"));
+  const seen = new Set(), uniq = split.filter((w) => !seen.has(w.text.toLowerCase()) && seen.add(w.text.toLowerCase())).sort((a, b) => b.n - a.n);
+  if (uniq.length) {
+    const pieceStr = (w) => w.toks.map((k) => readable(R.T[k])).join(" + ");
+    let h = `<div class="tkz-sub">Words split into several pieces (rarer words; ${TKZ.rareMin}+ underlined)</div><ul class="tkz-list">`;
+    for (const w of uniq.slice(0, 12)) h += `<li><b>${escT(w.text)}</b><span>${w.n} pieces</span><code>${escT(pieceStr(w))}</code><button type="button" class="linkbtn" data-find="${escT(w.text)}">find in map</button></li>`;
+    box.insertAdjacentHTML("beforeend", h + "</ul>" + (uniq.length > 12 ? `<p class="note">and ${uniq.length - 12} more</p>` : ""));
+  } else if (R.aligned && R.words.length) box.insertAdjacentHTML("beforeend", `<p class="note">Every word is a single piece.</p>`);
+  if (!R.aligned) box.insertAdjacentHTML("beforeend", `<p class="note">Could not line the pieces up with the text, so word and character notes are skipped (ids and counts are exact).</p>`);
+  // atlas link
+  const ai = atlasIndex(text);
+  if (ai >= 0) {
+    const p = D.prompts[ai], pieces = R.T.map((t) => t.p.replace(/▁/g, " "));
+    const agree = usePrefix && JSON.stringify(pieces.slice(0, p.tok.length)) === JSON.stringify(p.tok);
+    const row = document.createElement("div"); row.className = "tkz-atlas";
+    if (p.th >= 0) row.appendChild(sprite(ai, 40));
+    row.insertAdjacentHTML("beforeend", `<span>This prompt is in the atlas.</span><button type="button" class="linkbtn" data-pin="${ai}">Pin it in the map</button>` +
+      (usePrefix ? `<span class="note" style="margin:0">${agree ? "Pieces match the atlas build." : "Pieces differ from the atlas build."}</span>` : ""));
+    box.appendChild(row);
+  }
+  box._R = R;
+  return { box, total: R.total };
+}
+function select(box, k) {
+  const R = box._R, t = R.T[k]; if (!t) return;
+  box.querySelectorAll(".tk.sel").forEach((x) => x.classList.remove("sel"));
+  const el = box.querySelector(`.tk[data-k="${k}"]`); if (el) el.classList.add("sel");
+  let h = `<b>#${k + 1}</b> ${escT(readable(t))} · id <b>${t.id}</b>`;
+  if (t.pre) h += " · prefix"; if (t.cut) h += " · past the limit, dropped";
+  if (t.kind === "byte") h += " · byte fallback: this character is not a vocabulary piece, so it is spelled as UTF-8 bytes";
+  if (t.kind === "unk") h += " · unknown token: the text it covers is lost";
+  if (t.word) h += ` · word "${escT(t.word.text)}" = ${t.word.toks.length} piece${t.word.toks.length > 1 ? "s" : ""} <button type="button" class="linkbtn" data-find="${escT(t.word.text)}">find in map</button>`;
+  box.querySelector(".tkz-detail").innerHTML = h;
+}
+function render() {
+  const out = q("tkzOut");
+  if (!tok) { out.innerHTML = ""; return; }
+  out.className = "tkz-out" + (two ? " two" : "");
+  out.innerHTML = "";
+  const a = resultBlock(two ? "A" : "", q("tkzA").value);
+  out.appendChild(a.box);
+  if (two) out.appendChild(resultBlock("B", q("tkzB").value, a.total).box);
+}
+function setMode(isTwo) {
+  two = isTwo; q("tkzOne").setAttribute("aria-pressed", !two); q("tkzTwo").setAttribute("aria-pressed", two);
+  q("tkzBBox").hidden = !two; q("tkzInputs").classList.toggle("two", two);
+  document.querySelectorAll(".tkz-ab").forEach((x) => { x.hidden = !two; });
+  render();
+}
+
+// --- events ---------------------------------------------------------------------------------------------------------
+const exBox = q("tkzEx");
+for (const ex of EXAMPLES) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = ex.label;
+  b.addEventListener("click", () => { q("tkzA").value = ex.a; if (ex.b != null) q("tkzB").value = ex.b; setMode(!!ex.two || (two && ex.b != null)); load(); });
+  exBox.appendChild(b);
+}
+q("tkzOne").addEventListener("click", () => setMode(false));
+q("tkzTwo").addEventListener("click", () => setMode(true));
+for (const id of ["tkzPrefix", "tkzIds"]) q(id).addEventListener("change", render);
+for (const id of ["tkzA", "tkzB"]) {
+  q(id).addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(render, 90); });
+  q(id).addEventListener("focus", load);
+}
+const out = q("tkzOut");
+const boxOf = (el) => el.closest(".tkz-res");
+out.addEventListener("mouseover", (ev) => { const c = ev.target.closest(".tk[data-k]"); if (c) select(boxOf(c), +c.dataset.k); });
+out.addEventListener("focusin", (ev) => { const c = ev.target.closest(".tk[data-k]"); if (c) select(boxOf(c), +c.dataset.k); });
+out.addEventListener("click", (ev) => {
+  const c = ev.target.closest(".tk[data-k]");
+  if (c) { const bx = boxOf(c); bx.querySelectorAll(".tk[data-k]").forEach((x) => { x.tabIndex = -1; }); c.tabIndex = 0; c.focus(); select(bx, +c.dataset.k); return; }
+  const f = ev.target.closest("[data-find]");
+  if (f && typeof D !== "undefined" && D) { $("search").value = f.dataset.find; draw(); $("mapbox").scrollIntoView({ block: "start" }); return; }
+  const p = ev.target.closest("[data-pin]");
+  if (p && typeof D !== "undefined" && D) { inspect(+p.dataset.pin); $("mapbox").scrollIntoView({ block: "start" }); }
+});
+out.addEventListener("keydown", (ev) => {
+  const c = ev.target.closest(".tk[data-k]"); if (!c) return;
+  const all = [...boxOf(c).querySelectorAll(".tk[data-k]")], i = all.indexOf(c);
+  const j = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[ev.key];
+  if (j === undefined) return;
+  ev.preventDefault(); const n = all[Math.max(0, Math.min(all.length - 1, j))];
+  all.forEach((x) => { x.tabIndex = -1; }); n.tabIndex = 0; n.focus();
+});
+window.tkzOpen = (text) => {
+  q("tkzA").value = text; setMode(false); q("tokenizer").scrollIntoView({ block: "start" }); load().then(() => q("tkzA").focus());
+};
+// load when the panel comes near the screen (unless the browser asks to save data), or on the #tokenizer link
+const saveData = navigator.connection && navigator.connection.saveData;
+if (saveData) {
+  status('Data saver is on. <button type="button" class="btn" id="tkzLoad">Load the tokenizer (about 33 MB, once)</button>');
+  q("tkzLoad").addEventListener("click", load);
+} else if (location.hash === "#tokenizer") load();
+else if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "200px" });
+  io.observe(q("tokenizer"));
+} else load();
+window.addEventListener("hashchange", () => { if (location.hash === "#tokenizer") load(); });
+window.tkzDebug = { load, analyse: (t, p = true) => { const R = analyse(t, p); return { ids: R.T.map((x) => x.id), pieces: R.T.map((x) => x.p), nUnk: R.nUnk, nByte: R.nByte, nPre: R.nPre, aligned: R.aligned, bad: R.bad.map((b) => ({ ch: b.ch, kind: b.kind, n: b.toks.length })) }; },
+  encode: (t) => Array.from(tok.encode(t, { add_special_tokens: true }).ids) };
+})();
 </script>
 </body>
 </html>

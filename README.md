@@ -10,6 +10,10 @@ with the distilled [Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60
 - **Directions:** colour, facing, view, size, material, mood, day / night and era directions, each averaged over clean
   pairs that differ in one attribute word, with consistency and data-caption AUC.
 - **Arithmetic:** A - B + C (plus an optional direction) with cosine neighbours, e.g. *red car - red umbrella + blue umbrella*.
+- **Tokenizer:** how the T5Gemma tokenizer splits a prompt, with the `pixel art, 32px, ` prefix that Solstice adds, the
+  64-token limit (tokens past it are marked as dropped), words that split into many pieces, unknown and byte-fallback
+  tokens (emoji or scripts the vocabulary does not know), and a compare mode for two prompts. Click a word to find it on
+  the map, or open any pinned prompt in the viewer from the inspector.
 
 Sprites are drawn by the d62-1211 teacher of Solstice 62M (seed 0, 300 prompts). You can try the model in your browser in the
 [WebGPU playground](https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu).
@@ -18,11 +22,28 @@ Sprites are drawn by the d62-1211 teacher of Solstice 62M (seed 0, 300 prompts).
 
 | file | what |
 |---|---|
-| `index.html` | the whole page (inline CSS and JS, Google Fonts only) |
+| `index.html` | the whole page (inline CSS and JS; Google Fonts, plus the tokenizer files below at runtime) |
 | `data.json` | prompts, directions, per-encoder layouts, projections and int8 PCA vectors |
 | `atlas.png` | 32 px sprite thumbnails, 20 per row (`atlas_cols`), indexed by each prompt's `th` |
 | `favicon.svg` | tab icon |
 | `.nojekyll` | serve the files as they are |
+
+### Tokenizer files
+
+The tokenizer viewer does not ship any tokenizer files. When the panel is first shown, the page downloads:
+
+- `tokenizer.json` and `tokenizer_config.json` from
+  [ThalisAI/solstice-prism-60m-t5gemma2b](https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b), pinned to the
+  same revision that Solstice's `generate.py` uses. The Prism encoders ship the same tokenizer as T5Gemma 2B, whose own
+  repo is gated. These files are Gemma model files under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms),
+  which is why they are loaded from Hugging Face and not copied into this Apache-2.0 repo. `tokenizer.json` is about
+  33 MB; the page keeps it in the browser's Cache Storage after the first download.
+- [tokenizers.js](https://github.com/huggingface/tokenizers.js) (`@huggingface/tokenizers`, Apache-2.0), pinned to an
+  exact version on jsDelivr and checked against a SHA-384 hash before it runs.
+
+Prompts are tokenized in the browser; nothing typed is sent anywhere. With data saver on, the page waits for a click
+before downloading. Offline, the viewer works if the files were cached on an earlier visit, otherwise it shows an error
+with a retry button.
 
 All URLs are relative, so the page works from any path, including `https://<user>.github.io/<repo>/`.
 
