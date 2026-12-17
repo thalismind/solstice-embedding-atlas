@@ -113,6 +113,8 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 16
 .status { color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
 a { color: var(--accent); text-underline-offset: 2px; }
 .topline { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.topline { align-items: center; }
+.topline img { display: block; height: 20px; }
 .topline b { font-family: var(--font-display); font-weight: 600; color: var(--ink); }
 footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; max-width: 96ch; }
 footer h2 { color: var(--ink); }
@@ -187,7 +189,7 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
 </style>
 </head>
 <body>
-<nav class="topline" aria-label="Solstice links"><b>Solstice</b><a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art">Solstice 62M model</a><a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b">Prism 60M</a><a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b">Prism 140M</a><a href="https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu">WebGPU playground</a><a href="#tokenizer">Tokenizer viewer</a></nav>
+<nav class="topline" aria-label="Solstice links"><b>Solstice</b><a href="https://huggingface.co/ThalisAI/solstice-62m-pixel-art"><img src="https://img.shields.io/badge/Hugging%20Face-Solstice%2062M-FFD21E?logo=huggingface" alt="Get the Solstice 62M model on Hugging Face"></a><a href="https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b"><img src="https://img.shields.io/badge/Hugging%20Face-Prism%2060M-FFD21E?logo=huggingface" alt="Get the Solstice Prism 60M text encoder on Hugging Face"></a><a href="https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b"><img src="https://img.shields.io/badge/Hugging%20Face-Prism%20140M-FFD21E?logo=huggingface" alt="Get the Solstice Prism 140M text encoder on Hugging Face"></a><a href="https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu"><img src="https://img.shields.io/badge/Spaces-Try%20WebGPU%20demo-579ACA?logo=huggingface" alt="Try the Solstice WebGPU demo on Hugging Face Spaces"></a><a href="#tokenizer">Tokenizer viewer</a></nav>
 
 <header>
   <h1>Solstice Embedding Atlas</h1>
