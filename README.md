@@ -96,7 +96,7 @@ of this repo. They write a `site/` folder holding `meta.json`, `atlas.png` and `
 update:
 
 1. Run the builder: `prompts.py` builds the prompt list (default set first, then the rest of the full set; captions
-   from the training split, filtered and sampled one per design across every category), `encode.py` pools every prompt
+   from the training split (safe-for-work only), sampled one per design across every category), `encode.py` pools every prompt
    through each encoder (and with `--render` draws the thumbnails with the Solstice teacher), and `build.py` computes
    directions, stats, PCA, both UMAP layouts and the row files.
 2. Replace `meta.json`, `atlas.png` and `data/` here with the new ones (delete the old `data/` first). Keep `index.html`
