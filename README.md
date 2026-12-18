@@ -1,3 +1,5 @@
+<img src="images/logo.png" alt="Prism logo: a glass pyramid prism with a rainbow" width="128" align="right">
+
 # Solstice Embedding Atlas
 
 An interactive map of how pixel-art prompts land in the text-embedding space of
