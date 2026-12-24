@@ -8,13 +8,14 @@ with the distilled [Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60
 [Prism 140M](https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b) encoders.
 
 - **Prompt sets:** a default set loads with the page: structured attribute families (objects in many colours, subjects
-  facing each way, sizes, materials, moods, day / night, eras, counts written as words, astronomy, the poster, print,
-  stamp and sign styles that exist as Solstice LoRAs, and scenes) plus captions sampled from the Solstice training data.
+  facing each way including three-quarter and top views, sizes, materials, wear and grime, moods, day / night, eras,
+  counts written as words, astronomy, the styles, accessories and scene settings that exist as Solstice LoRAs, and
+  scenes) plus captions sampled from the final Solstice training set.
   **Load full set** adds a much larger sample of training captions and wider structured grids, fetched in chunks with a
   progress bar. A prompt keeps its index in both sets, so links and pins carry over.
 - **Map:** UMAP, PCA or any two attribute directions, coloured by prompt group, by projection on a direction, or by how
   closely Prism agrees with T5Gemma. Hover a point for its sprite, click to pin it in the inspector.
-- **Directions:** colour, facing, view, size, material, mood, day / night, era, count, setting and style directions, each
+- **Directions:** colour, facing, view, size, material, condition, mood, day / night, era, count, setting and style directions, each
   averaged over clean pairs that differ in one attribute word, with consistency and data-caption AUC (on the captions of
   the loaded set).
 - **Arithmetic:** A - B + C (plus an optional direction) with cosine neighbours, e.g. *red car - red umbrella + blue umbrella*.
@@ -98,7 +99,8 @@ of this repo. They write a `site/` folder holding `meta.json`, `atlas.png` and `
 update:
 
 1. Run the builder: `prompts.py` builds the prompt list (default set first, then the rest of the full set; captions
-   from the training split (safe-for-work only), sampled one per design across every category), `encode.py` pools every prompt
+   from the training split of the final training set, the same caption strings the model is trained on
+   (the NSFW set left out), sampled one per design across every category), `encode.py` pools every prompt
    through each encoder (and with `--render` draws the thumbnails with the Solstice teacher), and `build.py` computes
    directions, stats, PCA, both UMAP layouts and the row files.
 2. Replace `meta.json`, `atlas.png` and `data/` here with the new ones (delete the old `data/` first). Keep `index.html`
