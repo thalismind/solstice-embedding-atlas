@@ -21,10 +21,9 @@ caption strings as Solstice 62M 1.0).
   averaged over clean pairs that differ in one attribute word, with consistency and data-caption AUC (on the captions of
   the loaded set).
 - **Arithmetic:** A - B + C (plus an optional direction) with cosine neighbours, e.g. *red car - red umbrella + blue umbrella*.
-- **Tokenizer:** how the T5Gemma tokenizer splits a prompt, with the `pixel art, 32px, ` prefix that Solstice adds, the
-  64-token limit (tokens past it are marked as dropped), words that split into many pieces, unknown and byte-fallback
-  tokens (emoji or scripts the vocabulary does not know), tokens that **Prism does not know** (see below), and a compare
-  mode for two prompts. Click a word to find it on the map, or open any pinned prompt in the viewer from the inspector.
+- **Tokenizer:** the atlas does not tokenize prompts itself; the inspector links each pinned prompt to the
+  [Prompt checker](https://thalismind.github.io/solstice-prompt-library/#checker) in the Solstice Prompt Library, which
+  shows the T5Gemma pieces, the 64-token limit and the tokens Prism does not know.
 - **Links:** pinning a prompt puts it in the address, e.g. `#p=1234`, with `enc=prism60` or `enc=prism140`, `set=full`
   and `q=<search>` as needed. A link to a full-set prompt loads the full set first.
 
@@ -35,7 +34,7 @@ in your browser in the [WebGPU playground](https://huggingface.co/spaces/ThalisA
 
 | file | what |
 |---|---|
-| `index.html` | the whole page (inline CSS and JS; Google Fonts, plus the tokenizer files below at runtime) |
+| `index.html` | the whole page (inline CSS and JS; Google Fonts) |
 | `meta.json` | directions and their stats, per-encoder scales, PCA variance, direction vectors, and the list of row files |
 | `data/d-*.bin` | the default set: `d-common.bin` (prompt text, group, thumbnail, token pieces) and one file per encoder |
 | `data/f<i>-*.bin` | the rest of the full set in chunks, same layout; loaded only after **Load full set** (other encoders when picked) |
@@ -74,30 +73,6 @@ header; every tensor starts on an 8-byte boundary so the page can view it as a t
 
 Scales for the quantised tensors are in `meta.json` (`umap_scale`, `umapf_scale`, `pca_scale`, `proj_scale`,
 `vec_scale`, `tok_norm_max`).
-
-### Tokenizer files
-
-The tokenizer viewer does not ship any tokenizer files. When the panel is first shown, the page downloads:
-
-- `tokenizer.json` and `tokenizer_config.json` from
-  [ThalisAI/solstice-prism-60m-t5gemma2b](https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b), pinned to the
-  same revision that Solstice's `generate.py` uses. The Prism encoders ship the same tokenizer as T5Gemma 2B, whose own
-  repo is gated. These files are Gemma model files under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms),
-  which is why they are loaded from Hugging Face and not copied into this Apache-2.0 repo. `tokenizer.json` is about
-  33 MB; the page keeps it in the browser's Cache Storage after the first download.
-- Prism's vocabulary map, from the same repo and revision. The Prism encoders keep only part of the Gemma vocabulary:
-  `model.safetensors` holds a `remap` tensor (one int64 per Gemma token id) that maps each id to a row of the pruned
-  embedding table, and every id outside the table maps to the `<unk>` row. The page reads the safetensors header with
-  HTTP Range requests, then fetches only the `remap` slice (2 MB, not the whole model) and caches it in Cache Storage.
-  Tokens whose row is the `<unk>` row are marked **✕ Prism**. Prism 60M and 140M ship the same map, so one is read.
-  Like the tokenizer, the map is part of a Gemma-licensed model file, so it is fetched from Hugging Face and no copy
-  or list derived from it is stored in this repo.
-- [tokenizers.js](https://github.com/huggingface/tokenizers.js) (`@huggingface/tokenizers`, Apache-2.0), pinned to an
-  exact version on jsDelivr and checked against a SHA-384 hash before it runs.
-
-Prompts are tokenized in the browser; nothing typed is sent anywhere. With data saver on, the page waits for a click
-before downloading. Offline, the viewer works if the files were cached on an earlier visit, otherwise it shows an error
-with a retry button. If the Prism map cannot be fetched, the viewer still works and shows a retry button for it.
 
 All URLs are relative, so the page works from any path, including `https://<user>.github.io/<repo>/`.
 
