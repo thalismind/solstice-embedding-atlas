@@ -3,14 +3,16 @@
 # Solstice Embedding Atlas
 
 An interactive map of how pixel-art prompts land in the text-embedding space of
-[Solstice 62M beta](https://huggingface.co/ThalisAI/solstice-62m-pixel-art). It compares T5Gemma 2B (the Solstice text encoder)
-with the distilled [Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b) and
-[Prism 140M](https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b) encoders.
+[Solstice 62M 1.0](https://huggingface.co/ThalisAI/solstice-62m-pixel-art) (the Christmas edition). It compares T5Gemma 2B
+(the Solstice text encoder) with the distilled [Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60m-t5gemma2b) and
+[Prism 140M](https://huggingface.co/ThalisAI/solstice-prism-140m-t5gemma2b) encoders (version 3, trained on the same
+caption strings as Solstice 62M 1.0).
 
 - **Prompt sets:** a default set loads with the page: structured attribute families (objects in many colours, subjects
   facing each way including three-quarter and top views, sizes, materials, wear and grime, moods, day / night, eras,
   counts written as words, astronomy, the styles, accessories and scene settings that exist as Solstice LoRAs, and
-  scenes) plus captions sampled from the final Solstice training set.
+  scenes) plus captions sampled from the Solstice 62M 1.0 training set: its lowercase full captions, one per design
+  first (most designs hold 4 to 6 sprites).
   **Load full set** adds a much larger sample of training captions and wider structured grids, fetched in chunks with a
   progress bar. A prompt keeps its index in both sets, so links and pins carry over.
 - **Map:** UMAP, PCA or any two attribute directions, coloured by prompt group, by projection on a direction, or by how
@@ -26,7 +28,7 @@ with the distilled [Prism 60M](https://huggingface.co/ThalisAI/solstice-prism-60
 - **Links:** pinning a prompt puts it in the address, e.g. `#p=1234`, with `enc=prism60` or `enc=prism140`, `set=full`
   and `q=<search>` as needed. A link to a full-set prompt loads the full set first.
 
-Sprites are drawn by the d62-1211 (beta) teacher of Solstice 62M (seed 0) for a sample of the default set. You can try the model
+Sprites are drawn by the Solstice 62M 1.0 teacher (30 Heun steps, CFG 4, seed 0) for a sample of the default set. You can try the model
 in your browser in the [WebGPU playground](https://huggingface.co/spaces/ThalisAI/solstice-62m-webgpu).
 
 ## Files
@@ -43,6 +45,20 @@ in your browser in the [WebGPU playground](https://huggingface.co/spaces/ThalisA
 
 The default files are a few MB. The full set is about 40 MB for the first encoder and about 25 MB more for each other
 encoder you pick; every file is far below the GitHub Pages file limit.
+
+### Prism v3 against T5Gemma 2B
+
+Measured when Prism v3 was released, on prompts held out from its training (higher is closer to T5Gemma 2B):
+
+| | Prism 60M | Prism 140M |
+|---|---|---|
+| token cosine, 500 words Prism never trained on | 0.959 | 0.963 |
+| token cosine, captions in capitals | 0.934 | 0.942 |
+| token cosine, captions with typos | 0.946 | 0.954 |
+| sprite overlap with T5Gemma, same noise | 0.894 | 0.908 |
+
+Version 3 keeps the pieces of the training captions, of the 50,000 most common English words and 32 reserved LoRA
+trigger tokens; the page's **Prism agreement** colouring shows the per-prompt cosine between Prism and T5Gemma pools.
 
 ### Row file format
 
