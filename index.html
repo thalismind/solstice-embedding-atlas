@@ -98,9 +98,66 @@ tbody tr:hover { background: var(--grid); }
 tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .weak { color: var(--pos); font-weight: 500; }
 .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
-.arith { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-items: center; }
-.arith .op { font-family: var(--font-mono); color: var(--muted); text-align: center; }
-.arith input, .arith select { width: 100%; }
+/* Tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.tabs [role=tab] { font: inherit; font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--muted); background: none; border: 0;
+  border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; margin-bottom: -1px; }
+.tabs [role=tab][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+/* Arithmetic tab */
+#panelArith { --ar-plus: var(--g-size); --ar-minus: var(--pos); --ar-res: var(--prism); padding-top: 10px; }
+.ar-layout { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .ar-layout { grid-template-columns: minmax(0, 1fr); } }
+.ar-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ar-terms { display: flex; flex-direction: column; gap: 6px; }
+.ar-term { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) 28px; gap: 6px; align-items: center; }
+.ar-term input { width: 100%; }
+.ar-term input[aria-invalid="true"] { border-color: var(--pos); }
+.ar-letter { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: center; }
+.ar-sign { font: inherit; font-family: var(--font-mono); font-size: 17px; font-weight: 700; line-height: 1; width: 34px; height: 31px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--panel); cursor: pointer; padding: 0; }
+.ar-sign.plus { color: var(--ar-plus); border-color: color-mix(in srgb, var(--ar-plus) 50%, var(--line)); }
+.ar-sign.minus { color: var(--ar-minus); border-color: color-mix(in srgb, var(--ar-minus) 50%, var(--line)); }
+.ar-x { font: inherit; width: 28px; height: 28px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 6px; font-size: 16px; }
+.ar-x:hover { background: var(--grid); color: var(--ink); }
+.ar-dir { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) 64px; gap: 6px; align-items: center; }
+.ar-dir select, .ar-dir input { width: 100%; }
+.ar-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px; }
+.ar-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.ar-presets .btn { text-align: left; }
+.ar-presets .btn[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.ar-plotbox { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+#arPlot { display: block; width: 100%; height: min(64vh, 620px); min-height: 340px; touch-action: manipulation; }
+.ar-plothead { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; padding: 10px 12px 0; }
+.ar-plothead h2 { margin: 0; }
+.ar-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); padding: 0 12px 10px; align-items: center; }
+.ar-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.ar-key .ln { display: inline-block; width: 18px; height: 0; border-top: 2px solid; margin-right: 4px; vertical-align: 3px; }
+#arTip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex;
+  gap: 8px; max-width: 300px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.15); z-index: 5; font-size: 12.5px; overflow-wrap: anywhere; }
+#arTip .v { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.ar-summary { font-size: 13px; margin: 0 0 8px; }
+.ar-summary b { font-weight: 600; }
+.ar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.ar-list li { display: grid; grid-template-columns: 2.2em 32px minmax(0, 1fr) minmax(70px, 34%); gap: 8px; align-items: center; font-size: 12.5px;
+  padding: 2px 4px; border-radius: 4px; cursor: pointer; min-width: 0; }
+.ar-list li:hover, .ar-list li.hl { background: var(--grid); }
+.ar-list .rk { font-family: var(--font-mono); color: var(--muted); font-size: 11.5px; text-align: right; }
+.ar-list .x { min-width: 0; overflow-wrap: anywhere; }
+.ar-list li.op { cursor: default; }
+.ar-list li.op .rk { font-size: 15px; font-weight: 700; }
+.ar-bar { position: relative; height: 16px; background: var(--grid); border-radius: 3px; overflow: hidden; }
+.ar-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--ar-res) 55%, var(--panel)); }
+.ar-bar span { position: absolute; right: 4px; top: 0; font-family: var(--font-mono); font-size: 10.5px; line-height: 16px; color: var(--ink); }
+.ar-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 700px) { .ar-cols { grid-template-columns: minmax(0, 1fr); } }
+.ar-cols h3 { font-family: var(--font-display); font-weight: 600; font-size: 0.9rem; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
+.ar-cols ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.ar-cols li { display: flex; gap: 6px; align-items: center; font-size: 12px; min-width: 0; }
+.ar-cols li .s { font-family: var(--font-mono); color: var(--muted); font-size: 11px; flex: none; }
+.ar-cols li .x { min-width: 0; overflow-wrap: anywhere; }
+.ar-cols li.same .x { font-weight: 600; }
+.ar-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+@media (max-width: 900px) { .ar-two { grid-template-columns: minmax(0, 1fr); } }
 .res { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .res li { display: flex; gap: 8px; align-items: center; font-size: 12.5px; cursor: pointer; padding: 2px 4px; border-radius: 4px; min-width: 0; }
 .res li:hover { background: var(--grid); }
@@ -135,6 +192,12 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
   <p class="lede"><span data-count="default">5,000</span> prompts (or <span data-count="full">100,000</span> with the full set) encoded by T5Gemma 2B (the Solstice text encoder) and the Prism 60M / 140M v3 students, pooled as Solstice pools them (mean over the prompt tokens). Directions are averaged differences over clean pairs that change one attribute word, such as <em>red car</em> minus <em>car</em>. Sprites under the hover are the Solstice 62M 1.0 (Christmas edition) teacher's draw at seed 0 (<span data-count="thumbs">800</span> prompts).</p>
 </header>
 
+<div class="tabs" role="tablist" aria-label="Views">
+  <button type="button" role="tab" id="tabMap" aria-controls="panelMap" aria-selected="true">Map</button>
+  <button type="button" role="tab" id="tabArith" aria-controls="panelArith" aria-selected="false" tabindex="-1">Arithmetic</button>
+</div>
+
+<div id="panelMap" role="tabpanel" aria-labelledby="tabMap">
 <div class="controls">
   <div class="ctl"><span>Prompt set</span><div class="seg" id="setSeg" role="group" aria-label="Prompt set">
     <button type="button" id="setDefault" data-set="default" aria-pressed="true">Default</button><button type="button" id="setFull" data-set="full" aria-pressed="false">Load full set</button></div></div>
@@ -173,19 +236,6 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
       <p class="note">Click a row to colour the map by it. <b>cons</b>: how alike the per-object differences are (1 = identical). <b>AUC</b>: on the <span id="aucN">data</span> data captions of the loaded set, how well the direction separates captions that use the word (or its opposite) from those that do not; blank where too few captions use it. Values under 0.7 are marked.</p>
     </section>
     <section class="card">
-      <h2>Arithmetic</h2>
-      <div class="arith">
-        <span class="op">A</span><input id="aA" type="text" list="plist" value="red car">
-        <span class="op">−</span><input id="aB" type="text" list="plist" value="red umbrella">
-        <span class="op">+</span><input id="aC" type="text" list="plist" value="blue umbrella">
-        <span class="op">+ dir</span><select id="aD"><option value="">none</option></select>
-        <span class="op">× sd</span><input id="aS" type="text" value="2" inputmode="decimal">
-      </div>
-      <datalist id="plist"></datalist>
-      <p class="note">Words must be prompts in the set (autocomplete lists them). Leave B and C empty to push A along a direction by a number of standard deviations. Neighbours by cosine on centred embeddings (160 PCA dims).</p>
-      <ul class="res" id="aRes"></ul>
-    </section>
-    <section class="card">
       <h2>Inspector</h2>
       <div id="insp"><p class="empty">Click a point to pin it here: its sprite, the norm of each token state, and its nearest prompts.</p></div>
     </section>
@@ -193,6 +243,67 @@ footer ul { margin: 0 0 8px; padding-left: 18px; }
 </div>
 
 <p class="note" id="tokenizer">To see how a prompt tokenizes (the 64-token limit, words split into many pieces, and tokens Prism does not know), use the <a href="https://thalismind.github.io/solstice-prompt-library/#checker">Prompt checker</a> in the Solstice Prompt Library.</p>
+</div>
+
+<section id="panelArith" role="tabpanel" aria-labelledby="tabArith" hidden>
+  <p class="lede" style="margin:0 0 12px">Add and subtract prompt embeddings, then find the prompts nearest to the result. With mean pooling, a word adds roughly the same vector whatever it describes, so <em>red car − red umbrella + blue umbrella</em> lands on <em>blue car</em>: the edit from <em>red umbrella</em> to <em>blue umbrella</em> is carried over to the car.</p>
+  <div class="ar-layout">
+    <div class="ar-side">
+      <section class="card">
+        <h2>Equation</h2>
+        <div class="ar-terms" id="arTerms"></div>
+        <div class="ar-dir" style="margin-top:6px">
+          <span class="ar-letter">dir</span><span class="ar-letter" style="font-size:16px;color:var(--prism)">+</span>
+          <select id="arDir" aria-label="Add a direction"><option value="">no direction</option></select>
+          <input id="arSd" type="text" value="2" inputmode="decimal" aria-label="Standard deviations along the direction" title="standard deviations along the direction">
+        </div>
+        <div class="ar-row">
+          <button type="button" class="btn" id="arAdd">+ add term</button>
+          <button type="button" class="btn" id="arSwap" title="Swap the signs of every term after the first">flip the edit</button>
+          <a href="#arithmetic" id="arLink" style="font-size:12.5px">Link to this equation</a>
+        </div>
+        <p class="note">Terms must be prompts in the loaded set (the autocomplete lists the default set). Click a sign to flip it. The direction adds a number of standard deviations of one of the atlas's attribute directions.</p>
+        <datalist id="plist"></datalist>
+      </section>
+      <section class="card">
+        <h2>Presets</h2>
+        <div class="ar-presets" id="arPresets"></div>
+      </section>
+      <section class="card">
+        <div class="ctl"><span>Encoder</span><div class="seg" id="arEnc" role="group" aria-label="Encoder"></div></div>
+        <div class="ctl" style="margin-top:10px"><span>Prompt set</span><div class="seg" role="group" aria-label="Prompt set">
+          <button type="button" data-set="default" aria-pressed="true" id="arSetDefault">Default</button><button type="button" data-set="full" aria-pressed="false" id="arSetFull">Full set</button></div></div>
+        <p class="note" id="arSetNote" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <div class="ar-plotbox" id="arPlotBox">
+      <div class="ar-plothead"><h2 id="arPlotTitle">The edit, drawn to scale</h2>
+        <div class="ctl"><div class="seg" role="group" aria-label="Plane">
+          <button type="button" data-plane="edit" aria-pressed="true">Edit plane</button><button type="button" data-plane="pca" aria-pressed="false">Neighbourhood PCA</button></div></div></div>
+      <canvas id="arPlot" aria-label="The terms, the result and its nearest prompts projected onto a plane"></canvas>
+      <div class="ar-key" id="arKey"></div>
+      <div id="arTip" hidden></div>
+    </div>
+  </div>
+  <div class="ar-two">
+    <section class="card">
+      <h2>Nearest prompts to the result</h2>
+      <p class="ar-summary" id="arSummary"></p>
+      <ol class="ar-list" id="arList"></ol>
+      <h2 style="margin-top:14px">How close the result stays to each term</h2>
+      <ol class="ar-list" id="arOps"></ol>
+      <p class="note">Cosine similarity on centred embeddings (160 PCA dimensions per encoder, the same space as the map's neighbours); the terms themselves are left out of the ranking. Click a prompt to open it on the map.</p>
+    </section>
+    <section class="card">
+      <h2>Across encoders</h2>
+      <div class="ar-cols" id="arCols"></div>
+      <p class="note">The same equation in each encoder's own space. Bold prompts match the top result of the encoder picked above. Click a heading to switch to that encoder.</p>
+      <h2 style="margin-top:14px">Reading the plot</h2>
+      <p class="note" style="margin-top:0"><b>Edit plane</b>: the horizontal axis is the edit (the result minus the first term, e.g. <em>blue umbrella − red umbrella</em>) and the vertical axis is what the first term keeps (the first term minus the subtracted terms, e.g. <em>red car − red umbrella</em>). The terms and the result lie exactly in this plane, so the dashed edit and the solid step from the first term are parallel and the same length. Neighbours are projected onto it; a neighbour can sit off the plane, so its distance on the plot is not its cosine. <b>Neighbourhood PCA</b> instead shows the two main axes of the terms, the result and its twelve nearest prompts together.</p>
+    </section>
+  </div>
+</section>
+
 
 <footer>
   <h2>How this was made</h2>
@@ -295,9 +406,9 @@ function textIndex() { if (!S.index) { S.index = new Map(); for (let i = 0; i < 
 function findPrompt(t) { const i = textIndex().get(t.trim()); return i !== undefined && i < N ? i : -1; }
 
 // --- vectors and neighbours (int8 PCA vectors; the query is scaled once instead of the rows) ---------------------
-function row(i) { const e = D.encoders[enc], st = S.enc[enc], d = e.vec_dims, sc = e.vec_scale, v = new Float32Array(d); for (let j = 0; j < d; j++) v[j] = st.vec[i * d + j] * sc[j]; return v; }
-function neighbours(q, exclude, k = 10) {
-  const e = D.encoders[enc], st = S.enc[enc], d = e.vec_dims, sc = e.vec_scale, V = st.vec, nrm = st.nrm;
+function row(i, key = enc) { const e = D.encoders[key], st = S.enc[key], d = e.vec_dims, sc = e.vec_scale, v = new Float32Array(d); for (let j = 0; j < d; j++) v[j] = st.vec[i * d + j] * sc[j]; return v; }
+function neighbours(q, exclude, k = 10, key = enc) {
+  const e = D.encoders[key], st = S.enc[key], d = e.vec_dims, sc = e.vec_scale, V = st.vec, nrm = st.nrm;
   const qs = new Float32Array(d); let qn = 0; for (let j = 0; j < d; j++) { qn += q[j] * q[j]; qs[j] = q[j] * sc[j]; } qn = Math.sqrt(qn) || 1;
   const best = []; let worst = -Infinity;   // top-k, kept sorted descending
   for (let i = 0; i < N; i++) {
@@ -415,7 +526,6 @@ function draw() {
   for (const [i, col] of [[hover, C.ink], [pinned, C.accent]]) {
     if (i < 0 || i >= N) continue; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(SX[i], SY[i], rr + 5, 0, 7); ctx.stroke();
   }
-  for (const i of arithHits) { if (i >= N) continue; ctx.strokeStyle = C.pos; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(SX[i], SY[i], rr + 3, 0, 7); ctx.stroke(); }
   const [xl, yl] = axisLabels(); $("xlab").textContent = xl; $("ylab").textContent = yl;
   $("searchCount").textContent = m ? `${fmt(m.size)} match${m.size === 1 ? "" : "es"}${mode === "default" && !S.full ? " in the default set" : ""}` : "";
   legend();
@@ -492,21 +602,6 @@ function resultList(res) {
     li.addEventListener("click", () => inspect(i)); ul.appendChild(li); }
   return ul;
 }
-let arithHits = [];
-function arith() {
-  const out = $("aRes"); out.innerHTML = "";
-  const names = ["aA", "aB", "aC"].map((id) => $(id).value.trim()), ids = names.map((n) => (n ? findPrompt(n) : null));
-  const bad = names.filter((n, k) => n && ids[k] === -1);
-  if (!names[0] || ids[0] === -1) { out.innerHTML = `<li class="empty">A must be a prompt in the set.</li>`; arithHits = []; draw(); return; }
-  if (bad.length) { out.innerHTML = `<li class="empty">Not in the loaded set: ${bad.map(esc).join(", ")}. Pick from the autocomplete list.</li>`; arithHits = []; draw(); return; }
-  const d = D.encoders[enc].vec_dims, DV = S.enc[enc].DV, q = row(ids[0]);
-  if (ids[1] != null) { const b = row(ids[1]); for (let j = 0; j < d; j++) q[j] -= b[j]; }
-  if (ids[2] != null) { const c = row(ids[2]); for (let j = 0; j < d; j++) q[j] += c[j]; }
-  const di = $("aD").value, sd = parseFloat($("aS").value) || 0;
-  if (di !== "") { const k = +di; for (let j = 0; j < d; j++) q[j] += sd * DV[k * d + j]; }
-  const res = neighbours(q, new Set(ids.filter((x) => x != null)), 10); arithHits = res.map((r) => r[1]);
-  out.replaceWith(Object.assign(resultList(res), { id: "aRes" })); draw();
-}
 function dirTable() {
   const e = D.encoders[enc], body = $("dirBody"), full = mode === "full"; body.innerHTML = "";
   D.directions.forEach((d, k) => {
@@ -529,11 +624,10 @@ function syncControls() {
 // --- default / full set -------------------------------------------------------------------------------------------
 function setMode(m) {
   mode = m; N = m === "full" ? D.n_full : D.n_default;
-  for (const b of $("setSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.set === m);
+  for (const b of document.querySelectorAll("button[data-set]")) b.setAttribute("aria-pressed", b.dataset.set === m);
   if (pinned >= N) { pinned = -1; $("insp").innerHTML = `<p class="empty">The pinned prompt is only in the full set.</p>`; }
-  arithHits = arithHits.filter((i) => i < N);
   view.s = 1; view.tx = view.ty = 0; coordCache.key = ""; matchCache.key = "";
-  dirTable(); setHash();
+  dirTable(); arithRun(); setHash();
   if (pinned >= 0) inspect(pinned, true); else draw();
 }
 function mb(n) { return (n / 1048576).toFixed(1); }
@@ -578,8 +672,8 @@ async function pickEncoder(key) {
     $("fullStatus").textContent = `Full set: ${fmt(D.n_full)} prompts.`;
   }
   enc = key; coordCache.key = "";
-  $("encSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.enc === key));
-  dirTable(); arith(); setHash(); if (pinned >= 0) inspect(pinned, true); else draw();
+  document.querySelectorAll("button[data-enc]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.enc === key));
+  dirTable(); arithRun(); setHash(); if (pinned >= 0) inspect(pinned, true); else draw();
 }
 
 // --- deep links: #p=<prompt index>&enc=<encoder>&set=full&q=<search> ------------------------------------------------
@@ -589,9 +683,13 @@ function hashFor(i) {
   return p.toString();
 }
 let hashReady = false;
-function setHash() { if (!hashReady) return; const h = hashFor(pinned); if (location.hash.slice(1) !== h) history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); }
+let tab = "map";
+function setHash() { if (!hashReady) return; if (tab === "arith") { arWriteHash(); return; } const h = hashFor(pinned); if (location.hash.slice(1) !== h) history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); }
 async function applyHash() {
-  const h = location.hash.slice(1); if (!h || !h.includes("=")) return;
+  const h = location.hash.slice(1);
+  if (h === "arithmetic" || h.startsWith("arithmetic&")) { await arApplyHash(h); return; }
+  if (tab !== "map") setTab("map", false);
+  if (!h || !h.includes("=")) return;
   const p = new URLSearchParams(h), i = p.has("p") ? parseInt(p.get("p"), 10) : -1;
   if (p.get("enc") && D.encoders[p.get("enc")] && p.get("enc") !== enc) await pickEncoder(p.get("enc"));
   if (p.get("q") != null) $("search").value = p.get("q");
@@ -614,7 +712,7 @@ async function boot() {
   for (const key of keys) { const b = document.createElement("button"); b.type = "button"; b.textContent = D.encoders[key].label; b.dataset.enc = key; b.setAttribute("aria-pressed", key === enc);
     b.addEventListener("click", () => pickEncoder(key)); seg.appendChild(b); }
   const opts = D.directions.map((d, k) => `<option value="${k}">${esc(d.name)}</option>`).join("");
-  $("xdir").innerHTML = $("ydir").innerHTML = $("cdir").innerHTML = opts; $("aD").innerHTML += opts;
+  $("xdir").innerHTML = $("ydir").innerHTML = $("cdir").innerHTML = opts;
   const ix = (n) => D.directions.findIndex((d) => d.name === n);
   $("xdir").value = ix("facing left -> right"); $("ydir").value = ix("cute -> scary"); $("cdir").value = ix("red");
   $("plist").innerHTML = S.text.slice(0, D.n_default).map((t) => `<option value="${esc(t)}">`).join("");
@@ -622,7 +720,7 @@ async function boot() {
   $("setFull").textContent = `Load full set (${fmt(D.n_full)})`; $("setDefault").textContent = `Default (${fmt(D.n_default)})`;
   $("fullStatus").textContent = `The full set adds ${fmt(D.n_full - D.n_default)} prompts, about ${mb(fullBytes)} MB.`;
   fillCounts();
-  $("status").remove(); dirTable(); resize(); arith();
+  $("status").remove(); dirTable(); resize(); arInit();
   hashReady = true; await applyHash();
 }
 function fillCounts() {
@@ -639,8 +737,6 @@ $("colourBy").addEventListener("change", () => { syncControls(); if ($("colourBy
 $("cdir").addEventListener("change", () => { selDir = +$("cdir").value; dirTable(); draw(); });
 let searchTimer = 0;
 $("search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { draw(); setHash(); }, N > 20000 ? 150 : 0); });
-for (const id of ["aA", "aB", "aC", "aS"]) $(id).addEventListener("change", arith);
-$("aD").addEventListener("change", arith);
 $("setDefault").addEventListener("click", () => { if (mode !== "default") setMode("default"); });
 $("setFull").addEventListener("click", () => { if (S.full) { if (mode !== "full") setMode("full"); } else loadFull(); });
 let drag = null;
@@ -662,6 +758,341 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ret
 new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 window.addEventListener("hashchange", () => { if (D) applyHash(); });
 boot().catch((e) => { const s = $("status"); if (s) s.textContent = "Could not load the data files: " + e.message; console.error(e); });
+</script>
+<script>
+"use strict";
+// Arithmetic tab: signed prompt terms (+ an optional direction), the result's nearest prompts, the same sum in every
+// encoder, and a plot of the terms and the result in a plane chosen for them. Uses the page's int8 PCA vectors only.
+const PRESETS = [
+  { t: ["+red car", "-red umbrella", "+blue umbrella"] },
+  { t: ["+futuristic radio", "-radio", "+telephone"] },
+  { t: ["+carousel at night", "-carousel during the day", "+tent during the day"] },
+  { t: ["+scary frog", "-cute frog", "+cute snake"] },
+  { t: ["+neon sign of a deer", "-deer", "+castle"] },
+  { t: ["+red dragon", "-dragon", "+house"] },
+  { t: ["+pizza, top view", "-pizza, side view", "+sunflower, side view"] },
+  { t: ["+woman with a backpack, side view, facing right", "-woman with a backpack, side view, facing left", "+sailing ship, side view, facing left"], label: "facing right − facing left + sailing ship" },
+  { t: ["+huge umbrella", "-tiny umbrella", "+tiny backpack"] },
+  { t: ["+worn sword", "-new sword", "+new cup"], note: "the encoders disagree" },
+  { t: ["+tent during the day"], dir: "day -> night", sd: 6, label: "tent during the day + 6 sd of day → night" },
+];
+const AR = { terms: [], dir: "", sd: 2, plane: "edit", res: null, dirty: true, hover: -1, hl: -1, pts: [] };
+const parseTerm = (s) => ({ s: s[0] === "-" ? -1 : 1, text: s.slice(1) });
+const presetLabel = (p) => p.label || p.t.map((x, k) => (k ? (x[0] === "-" ? " − " : " + ") : "") + x.slice(1)).join("");
+const arVisible = () => tab === "arith";
+function arInit() {
+  const seg = $("arEnc");
+  for (const key of Object.keys(D.encoders)) { const b = document.createElement("button"); b.type = "button"; b.textContent = D.encoders[key].label; b.dataset.enc = key;
+    b.setAttribute("aria-pressed", key === enc); b.addEventListener("click", () => pickEncoder(key)); seg.appendChild(b); }
+  $("arDir").innerHTML += D.directions.map((d, k) => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join("");
+  $("arPresets").innerHTML = "";
+  PRESETS.forEach((p, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.k = k;
+    b.innerHTML = esc(presetLabel(p)) + (p.note ? ` <span style="color:var(--muted)">(${esc(p.note)})</span>` : ""); b.addEventListener("click", () => applyPreset(k)); $("arPresets").appendChild(b); });
+  if (!AR.terms.length) loadPreset(0);
+  renderTerms(); syncSetNote();
+  new MutationObserver(syncSetNote).observe($("fullStatus"), { childList: true, characterData: true, subtree: true });
+  new ResizeObserver(() => { if (arVisible()) drawPlot(); }).observe($("arPlot"));
+  arithRun();
+}
+function loadPreset(k) { const p = PRESETS[k]; AR.terms = p.t.map(parseTerm); AR.dir = p.dir || ""; AR.sd = p.sd ?? 2; }
+function applyPreset(k) { loadPreset(k); renderTerms(); arithRun(); arWriteHash(); }
+function syncSetNote() {
+  if (!D) return;
+  const loading = S.fullLoading && !S.full;
+  $("arSetNote").textContent = loading ? $("fullStatus").textContent : `Searching ${fmt(N)} prompts (${mode === "full" ? "full" : "default"} set).` + (S.full ? "" : ` The full set adds ${fmt(D.n_full - D.n_default)} more.`);
+  $("arSetFull").disabled = !!loading;
+}
+function renderTerms() {
+  const box = $("arTerms"); box.innerHTML = "";
+  AR.terms.forEach((t, k) => {
+    const r = document.createElement("div"); r.className = "ar-term";
+    const sign = document.createElement("button"); sign.type = "button"; sign.className = "ar-sign " + (t.s > 0 ? "plus" : "minus");
+    sign.textContent = t.s > 0 ? "+" : "−"; sign.setAttribute("aria-label", (t.s > 0 ? "plus" : "minus") + ", click to flip"); sign.title = "flip the sign";
+    sign.addEventListener("click", () => { t.s = -t.s; renderTerms(); arithRun(); arWriteHash(); });
+    const inp = document.createElement("input"); inp.type = "text"; inp.setAttribute("list", "plist"); inp.value = t.text; inp.autocomplete = "off";
+    inp.setAttribute("aria-label", `term ${String.fromCharCode(65 + k)}`);
+    inp.addEventListener("change", () => { t.text = inp.value; arithRun(); arWriteHash(); });
+    inp.addEventListener("input", () => { if (findPrompt(inp.value) >= 0) { t.text = inp.value; arithRun(); arWriteHash(); } });
+    const x = document.createElement("button"); x.type = "button"; x.className = "ar-x"; x.textContent = "×"; x.setAttribute("aria-label", "remove this term");
+    x.disabled = AR.terms.length < 2; x.style.visibility = AR.terms.length < 2 ? "hidden" : "";
+    x.addEventListener("click", () => { AR.terms.splice(k, 1); renderTerms(); arithRun(); arWriteHash(); });
+    const l = document.createElement("span"); l.className = "ar-letter"; l.textContent = String.fromCharCode(65 + k);
+    r.append(l, sign, inp, x); box.appendChild(r);
+  });
+  $("arDir").value = AR.dir; $("arSd").value = AR.sd;
+  const cur = JSON.stringify([AR.terms.map((t) => (t.s > 0 ? "+" : "-") + t.text.trim()), AR.dir]);
+  $("arPresets").querySelectorAll("button").forEach((b) => { const p = PRESETS[+b.dataset.k]; b.setAttribute("aria-pressed", JSON.stringify([p.t, p.dir || ""]) === cur); });
+}
+$("arAdd").addEventListener("click", () => { AR.terms.push({ s: 1, text: "" }); renderTerms(); const ins = $("arTerms").querySelectorAll("input"); ins[ins.length - 1].focus(); });
+$("arSwap").addEventListener("click", () => { AR.terms.forEach((t, k) => { if (k) t.s = -t.s; }); renderTerms(); arithRun(); arWriteHash(); });
+$("arDir").addEventListener("change", () => { AR.dir = $("arDir").value; renderTerms(); arithRun(); arWriteHash(); });
+$("arSd").addEventListener("change", () => { const v = parseFloat($("arSd").value); AR.sd = Number.isFinite(v) ? v : 0; arithRun(); arWriteHash(); });
+$("arSetDefault").addEventListener("click", () => { if (mode !== "default") setMode("default"); });
+$("arSetFull").addEventListener("click", () => { if (S.full) { if (mode !== "full") setMode("full"); } else { loadFull(); syncSetNote(); } });
+document.querySelectorAll("button[data-plane]").forEach((b) => b.addEventListener("click", () => {
+  AR.plane = b.dataset.plane; document.querySelectorAll("button[data-plane]").forEach((x) => x.setAttribute("aria-pressed", x === b)); drawPlot(); }));
+
+// --- the sum ----------------------------------------------------------------------------------------------------------
+function compute(key) {
+  const d = D.encoders[key].vec_dims, terms = [], bad = [];
+  AR.terms.forEach((t, k) => { const txt = t.text.trim(); if (!txt) return; const i = findPrompt(txt);
+    if (i < 0) bad.push(txt); else terms.push({ s: t.s, i, k, text: txt, v: row(i, key) }); });
+  if (bad.length) return { err: `Not in the loaded set: ${bad.map((b) => `“${b}”`).join(", ")}. Pick from the autocomplete list${mode === "default" ? " or load the full set" : ""}.`, bad };
+  if (!terms.length) return { err: "Type a prompt in A." };
+  const q = new Float32Array(d); for (const t of terms) for (let j = 0; j < d; j++) q[j] += t.s * t.v[j];
+  let dv = null; const di = D.directions.findIndex((x) => x.name === AR.dir);
+  if (di >= 0 && AR.sd) { const DV = S.enc[key].DV; dv = new Float32Array(d); for (let j = 0; j < d; j++) { dv[j] = AR.sd * DV[di * d + j]; q[j] += dv[j]; } }
+  return { q, terms, dv, key };
+}
+const dot = (a, b) => { let s = 0; for (let j = 0; j < a.length; j++) s += a[j] * b[j]; return s; };
+const norm = (a) => Math.sqrt(dot(a, a)) || 1e-12;
+const cosv = (a, b) => dot(a, b) / (norm(a) * norm(b));
+const encReady = (key) => S.enc[key] && S.enc[key].rows >= N;
+function arithRun() {
+  if (!D || !$("arTerms").childElementCount) return;
+  syncSetNote();
+  if (!arVisible()) { AR.dirty = true; return; }
+  AR.dirty = false;
+  const r = compute(enc); AR.res = r; AR.hl = -1;
+  $("arTerms").querySelectorAll("input").forEach((inp) => inp.setAttribute("aria-invalid", !!(r.bad && r.bad.includes(inp.value.trim()))));
+  if (r.err) { $("arSummary").textContent = r.err; $("arList").innerHTML = $("arOps").innerHTML = $("arCols").innerHTML = ""; drawPlot(); return; }
+  const ex = new Set(r.terms.map((t) => t.i));
+  r.nb = neighbours(r.q, ex, 12).map(([s, i]) => ({ s, i, v: row(i, enc) }));
+  r.ops = r.terms.map((t) => cosv(r.q, t.v));
+  renderLists(r); renderCols(); drawPlot();
+}
+function sprLi(i, size) { const c = sprite(i, size); c.setAttribute("aria-hidden", "true"); return c; }
+function bar(c, lo, colour) {
+  const t = Math.max(0, Math.min(1, (c - lo) / (1 - lo)));
+  return `<div class="ar-bar"><i style="width:${(t * 100).toFixed(1)}%${colour ? `;background:color-mix(in srgb, ${colour} 55%, var(--panel))` : ""}"></i><span>${c.toFixed(3)}</span></div>`;
+}
+function renderLists(r) {
+  const all = [...r.nb.map((n) => n.s), ...r.ops], lo = Math.max(-1, Math.floor((Math.min(...all) - 0.02) * 50) / 50);
+  const top = r.nb[0], bestOp = r.ops.reduce((b, c, k) => (c > r.ops[b] ? k : b), 0);
+  $("arSummary").innerHTML = top ? `Top match: <b>${esc(text(top.i))}</b> (cosine ${top.s.toFixed(3)}). ` +
+    (top.s > r.ops[bestOp] ? `The result is closer to it than to any term (closest term: ${esc(r.terms[bestOp].text)}, ${r.ops[bestOp].toFixed(3)}).`
+      : `The result is still closest to the term <b>${esc(r.terms[bestOp].text)}</b> (${r.ops[bestOp].toFixed(3)}); the edit did not carry it to a new prompt.`) : "";
+  const ul = $("arList"); ul.innerHTML = "";
+  r.nb.forEach((n, k) => {
+    const li = document.createElement("li"); li.dataset.i = n.i; li.title = "Open on the map";
+    li.innerHTML = `<span class="rk">${k + 1}</span>`; li.appendChild(sprLi(n.i, 32));
+    li.insertAdjacentHTML("beforeend", `<span class="x">${esc(text(n.i))}</span>${bar(n.s, lo)}`);
+    li.addEventListener("click", () => openOnMap(n.i));
+    li.addEventListener("pointerenter", () => { AR.hl = n.i; drawPlot(); }); li.addEventListener("pointerleave", () => { AR.hl = -1; drawPlot(); });
+    ul.appendChild(li);
+  });
+  const ops = $("arOps"); ops.innerHTML = "";
+  r.terms.forEach((t, k) => {
+    const li = document.createElement("li"); li.className = "op"; const col = t.s > 0 ? "var(--ar-plus)" : "var(--ar-minus)";
+    li.innerHTML = `<span class="rk" style="color:${col}">${t.s > 0 ? "+" : "−"}</span>`; li.appendChild(sprLi(t.i, 32));
+    li.insertAdjacentHTML("beforeend", `<span class="x">${String.fromCharCode(65 + t.k)}: ${esc(t.text)}</span>${bar(r.ops[k], lo, col)}`);
+    ops.appendChild(li);
+  });
+}
+function renderCols() {
+  const box = $("arCols"); box.innerHTML = ""; const top = AR.res && AR.res.nb && AR.res.nb[0] ? AR.res.nb[0].i : -1;
+  for (const key of Object.keys(D.encoders)) {
+    const col = document.createElement("div"), h = document.createElement("h3");
+    const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn"; b.textContent = D.encoders[key].label; b.style.fontWeight = key === enc ? "700" : "400";
+    b.addEventListener("click", () => pickEncoder(key)); h.appendChild(b); col.appendChild(h);
+    if (!encReady(key)) { col.insertAdjacentHTML("beforeend", `<p class="empty">Loads with the full set when picked.</p>`); box.appendChild(col); continue; }
+    const r = key === enc ? AR.res : compute(key); if (r.err) { box.appendChild(col); continue; }
+    const res = key === enc ? r.nb.slice(0, 5).map((n) => [n.s, n.i]) : neighbours(r.q, new Set(r.terms.map((t) => t.i)), 5, key);
+    const ol = document.createElement("ol");
+    for (const [s, i] of res) { const li = document.createElement("li"); if (i === top) li.className = "same"; li.appendChild(sprLi(i, 24));
+      li.insertAdjacentHTML("beforeend", `<span class="s">${s.toFixed(3)}</span><span class="x">${esc(text(i))}</span>`); ol.appendChild(li); }
+    col.appendChild(ol); box.appendChild(col);
+  }
+}
+function openOnMap(i) { setTab("map", false); inspect(i); }
+
+// --- the plane --------------------------------------------------------------------------------------------------------
+function unit(v) { const n = norm(v), o = new Float32Array(v.length); for (let j = 0; j < v.length; j++) o[j] = v[j] / n; return o; }
+function orth(v, u) { const p = dot(v, u), o = new Float32Array(v.length); for (let j = 0; j < v.length; j++) o[j] = v[j] - p * u[j]; return o; }
+// top two principal directions of a few points (power iteration with deflation)
+function pca2(P) {
+  const d = P[0].length, m = P.length, mu = new Float32Array(d);
+  for (const p of P) for (let j = 0; j < d; j++) mu[j] += p[j] / m;
+  const X = P.map((p) => p.map((x, j) => x - mu[j])), axes = [];
+  for (let a = 0; a < 2; a++) {
+    let v = new Float32Array(d); for (let j = 0; j < d; j++) v[j] = Math.sin(j * 1.7 + a * 3.1) + 0.01;
+    for (let it = 0; it < 80; it++) {
+      const w = new Float32Array(d); for (const x of X) { const s = dot(x, v); for (let j = 0; j < d; j++) w[j] += s * x[j]; }
+      for (const u of axes) { const p = dot(w, u); for (let j = 0; j < d; j++) w[j] -= p * u[j]; }
+      v = unit(w);
+    }
+    axes.push(v);
+  }
+  return { o: mu, ax: axes[0], ay: axes[1] };
+}
+function plane(r) {
+  const pos = r.terms.filter((t) => t.s > 0), anchor = pos[0] || r.terms[0], negs = r.terms.filter((t) => t !== anchor && t.s < 0), d = r.q.length;
+  const edit = new Float32Array(d); for (let j = 0; j < d; j++) edit[j] = r.q[j] - anchor.s * anchor.v[j];
+  let base = null;
+  if (negs.length) { base = new Float32Array(d); for (const t of negs) for (let j = 0; j < d; j++) base[j] -= t.v[j] / negs.length; for (let j = 0; j < d; j++) base[j] += anchor.v[j]; }
+  else if (r.nb.length) { base = new Float32Array(d); for (let j = 0; j < d; j++) base[j] = r.nb[0].v[j] - r.q[j]; }
+  if (AR.plane === "edit" && norm(edit) > 1e-6 && base) {
+    const ax = unit(edit), b = orth(base, ax);
+    if (norm(b) > 1e-6 * norm(base) + 1e-9) return { o: anchor.v, ax, ay: unit(b), mode: "edit", anchor, negs };
+  }
+  const P = [...r.terms.map((t) => t.v), r.q, ...r.nb.map((n) => n.v)];
+  const p = pca2(P); p.mode = "pca"; p.anchor = anchor; p.negs = negs;
+  // orient: the step from the first term to the result points right
+  if (dot(edit, p.ax) < 0) p.ax = p.ax.map((x) => -x);
+  if (r.terms.length > 1 && dot(orth(anchor.v.map((x, j) => x - r.terms.find((t) => t !== anchor).v[j]), p.ax), p.ay) < 0) p.ay = p.ay.map((x) => -x);
+  return p;
+}
+function drawPlot() {
+  const cv = $("arPlot"), g = cv.getContext("2d"), dpr = window.devicePixelRatio || 1, rect = cv.getBoundingClientRect(), W = rect.width, H = rect.height;
+  if (!W || !H) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const r = AR.res; AR.pts = [];
+  const col = { plus: getComputedStyle($("panelArith")).getPropertyValue("--ar-plus").trim() || C.accent, minus: C.pos, res: css("--prism"), ink: C.ink, muted: C.muted, grid: C.grid, line: C.line, panel: C.panel };
+  if (!r || r.err) { g.fillStyle = col.muted; g.font = "13px " + css("--font-body"); g.fillText(r && r.err ? "Fix the terms to draw the plot." : "Loading…", 16, 28); $("arKey").innerHTML = ""; return; }
+  const P = plane(r), proj = (v) => { let x = 0, y = 0; for (let j = 0; j < v.length; j++) { const t = v[j] - P.o[j]; x += t * P.ax[j]; y += t * P.ay[j]; } return [x, y]; };
+  const step = (v) => [dot(v, P.ax), dot(v, P.ay)];
+  const ops = r.terms.map((t) => ({ t, p: proj(t.v) })), res = proj(r.q), nbs = r.nb.map((n, k) => ({ n, k, p: proj(n.v) }));
+  // fit with equal scale on both axes so lengths and angles read true
+  const all = [...ops.map((o) => o.p), res, ...nbs.map((n) => n.p)];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of all) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const padL = 40, padR = Math.min(170, W * 0.28), padT = 40, padB = 46, s = Math.min((W - padL - padR) / (x1 - x0 || 1), (H - padT - padB) / (y1 - y0 || 1));
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ox = padL + (W - padL - padR) / 2, oy = padT + (H - padT - padB) / 2;
+  const X = (x) => ox + (x - cx) * s, Y = (y) => oy - (y - cy) * s;
+  // axes through the first term
+  const ap = ops.find((o) => o.t === P.anchor).p;
+  g.strokeStyle = col.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(8, Y(ap[1])); g.lineTo(W - 8, Y(ap[1])); g.moveTo(X(ap[0]), 8); g.lineTo(X(ap[0]), H - 8); g.stroke();
+  g.font = "11.5px " + css("--font-mono"); g.fillStyle = col.muted; g.textAlign = "left"; g.textBaseline = "alphabetic";
+  const short = (t, n = 26) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+  let xl, yl;
+  if (P.mode === "edit") {
+    const neg = P.negs[0], first = r.terms.find((t) => t !== P.anchor);
+    xl = first ? (P.negs.length === 1 && r.terms.length === 3 ? `edit → ${short(neg.text, 18)} to ${short(r.terms.find((t) => t !== P.anchor && t !== neg).text, 18)}` : "edit → the terms after A") : "edit →";
+    if (r.terms.length === 1 && r.dv) xl = `edit → ${AR.dir} × ${AR.sd}`;
+    yl = P.negs.length ? `↑ ${short(P.negs.length === 1 ? neg.text : "subtracted terms", 18)} to ${short(P.anchor.text, 18)}` : "↑ result to top match";
+  } else { xl = "PC 1 of the terms, result and neighbours →"; yl = "↑ PC 2"; }
+  g.fillText(xl, 12, H - 12);
+  g.save(); g.translate(14, H - 30); g.rotate(-Math.PI / 2); g.fillText(yl, 0, 0); g.restore();
+  // labels: greedy placement away from points and earlier labels
+  const placed = [], dots = [];
+  const overlaps = (b) => placed.some((q) => b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y) || b.x < 2 || b.y < 2 || b.x + b.w > W - 2 || b.y + b.h > H - 2;
+  function label(px, py, txt, colour, weight, rad) {
+    g.font = `${weight} 12px ` + css("--font-body"); const w = g.measureText(txt).width + 8, h = 17, gap = rad + 3;
+    const cand = [[gap, -h / 2], [-w - gap, -h / 2], [-w / 2, -h - gap], [-w / 2, gap], [gap, -h - 2], [gap, 2], [-w - gap, -h - 2], [-w - gap, 2], [gap, -h * 1.7], [gap, h * 0.7]];
+    let b = null; for (const [dx, dy] of cand) { const t = { x: px + dx, y: py + dy, w, h }; if (!overlaps(t)) { b = t; break; } }
+    if (!b) return; placed.push(b);
+    g.globalAlpha = 0.85; g.fillStyle = col.panel; g.fillRect(b.x, b.y, b.w, b.h); g.globalAlpha = 1;
+    g.fillStyle = colour; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText(txt, b.x + 4, b.y + h / 2 + 0.5); g.textBaseline = "alphabetic";
+  }
+  function arrowTo(ax, ay, bx, by, colour, dash, width) {
+    g.strokeStyle = colour; g.fillStyle = colour; g.lineWidth = width; g.setLineDash(dash || []);
+    const a = Math.atan2(by - ay, bx - ax), L = Math.hypot(bx - ax, by - ay), hd = Math.min(11, L * 0.4);
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx - Math.cos(a) * hd * 0.8, by - Math.sin(a) * hd * 0.8); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - hd * Math.cos(a - 0.38), by - hd * Math.sin(a - 0.38)); g.lineTo(bx - hd * Math.cos(a + 0.38), by - hd * Math.sin(a + 0.38)); g.closePath(); g.fill();
+  }
+  const spr = (i, x, y, sz) => { const th = thumb(i); if (th < 0 || !atlas) return false; g.imageSmoothingEnabled = false;
+    g.drawImage(atlas, (th % D.atlas_cols) * 32, Math.floor(th / D.atlas_cols) * 32, 32, 32, Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz); return true; };
+  // neighbours: faint dots, top 6 with sprites and labels
+  for (const nb of nbs.slice().reverse()) {
+    const x = X(nb.p[0]), y = Y(nb.p[1]), top = nb.k < 6, hl = nb.n.i === AR.hl;
+    g.globalAlpha = top || hl ? 1 : 0.5; g.fillStyle = col.muted; g.beginPath(); g.arc(x, y, top ? 3.5 : 2.5, 0, 7); g.fill(); g.globalAlpha = 1;
+    if (hl) { g.strokeStyle = col.ink; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 16, 0, 7); g.stroke(); }
+    AR.pts.push({ x, y, kind: "nb", i: nb.n.i, s: nb.n.s, k: nb.k });
+  }
+  // the edit: each subtracted term paired with the next added one (B → C), then the same steps chained from A to the result
+  const rest = r.terms.filter((t) => t !== P.anchor), negs = rest.filter((t) => t.s < 0), poss = rest.filter((t) => t.s > 0), steps = [];
+  const pt = (t) => ops.find((o) => o.t === t).p;
+  for (let k = 0; k < Math.max(negs.length, poss.length); k++) {
+    const a = negs[k], b = poss[k];
+    if (a && b) { const pa = pt(a), pb = pt(b); arrowTo(X(pa[0]), Y(pa[1]), X(pb[0]), Y(pb[1]), col.muted, [5, 4], 1.6); steps.push([pb[0] - pa[0], pb[1] - pa[1], col.plus]); }
+    else { const t = a || b, sv = step(t.v); steps.push([t.s * sv[0], t.s * sv[1], t.s > 0 ? col.plus : col.minus]); }
+  }
+  if (r.dv) { const sv = step(r.dv); steps.push([sv[0], sv[1], col.res]); }
+  let cur = ap.slice();
+  for (const [dx, dy, c] of steps) { const nx = cur[0] + dx, ny = cur[1] + dy; arrowTo(X(cur[0]), Y(cur[1]), X(nx), Y(ny), c, null, 2.4); cur = [nx, ny]; }
+  // result to the top match
+  const rx = X(res[0]), ry = Y(res[1]);
+  if (nbs[0]) { const tx = X(nbs[0].p[0]), ty = Y(nbs[0].p[1]); g.strokeStyle = col.res; g.lineWidth = 1.2; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(rx, ry); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]); }
+  // terms
+  for (const o of ops) {
+    const x = X(o.p[0]), y = Y(o.p[1]), c = o.t.s > 0 ? col.plus : col.minus;
+    g.fillStyle = col.panel; g.fillRect(x - 17, y - 17, 34, 34); g.strokeStyle = c; g.lineWidth = 2.5; g.strokeRect(x - 17, y - 17, 34, 34);
+    if (!spr(o.t.i, x, y, 30)) { g.fillStyle = c; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); }
+    g.fillStyle = c; g.beginPath(); g.arc(x - 17, y - 17, 8, 0, 7); g.fill(); g.fillStyle = col.panel; g.font = "700 10px " + css("--font-mono"); g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(String.fromCharCode(65 + o.t.k), x - 17, y - 16.5); g.textAlign = "left"; g.textBaseline = "alphabetic";
+    placed.push({ x: x - 26, y: y - 26, w: 44, h: 44 }); dots.push(o);
+    AR.pts.push({ x, y, kind: "op", i: o.t.i, t: o.t });
+  }
+  // result star
+  g.fillStyle = col.res; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 5 : 12; g.lineTo(rx + rr * Math.cos(a), ry + rr * Math.sin(a)); } g.closePath(); g.fill();
+  g.strokeStyle = col.panel; g.lineWidth = 1.5; g.stroke();
+  placed.push({ x: rx - 13, y: ry - 13, w: 26, h: 26 });
+  AR.pts.push({ x: rx, y: ry, kind: "res" });
+  // top neighbour sprites (after the arrows so they stay visible)
+  for (const nb of nbs.slice(0, 6)) { const x = X(nb.p[0]), y = Y(nb.p[1]); if (Math.hypot(x - rx, y - ry) < 14) continue; if (spr(nb.n.i, x + 0, y, 24)) placed.push({ x: x - 13, y: y - 13, w: 26, h: 26 }); }
+  // labels: result, terms, top neighbours
+  label(rx, ry, "result", col.res, 600, 12);
+  for (const o of ops) label(X(o.p[0]), Y(o.p[1]), short(o.t.text, 30), o.t.s > 0 ? col.plus : col.minus, 600, 18);
+  for (const nb of nbs.slice(0, 6)) label(X(nb.p[0]), Y(nb.p[1]), `${nb.k + 1}. ${short(text(nb.n.i), 28)} ${nb.n.s.toFixed(3)}`, col.ink, 400, 12);
+  $("arPlotTitle").textContent = P.mode === "edit" ? "The edit, drawn to scale" : "Neighbourhood PCA";
+  $("arKey").innerHTML = `<span><i style="background:${col.plus}"></i>added term</span><span><i style="background:${col.minus}"></i>subtracted term</span>` +
+    `<span><i style="background:${col.res}"></i>result</span><span><i style="background:${col.muted}"></i>nearest prompts</span>` +
+    `<span><span class="ln" style="border-color:${col.muted};border-top-style:dashed"></span>the edit (subtracted → added)</span><span><span class="ln" style="border-color:${col.plus}"></span>the same step from A</span>` +
+    (r.dv ? `<span><span class="ln" style="border-color:${col.res}"></span>direction</span>` : "");
+}
+const arCv = $("arPlot");
+arCv.addEventListener("pointermove", (ev) => {
+  const tip = $("arTip"); let best = null, bd = 18 * 18;
+  for (const p of AR.pts) { const d = (p.x - ev.offsetX) ** 2 + (p.y - ev.offsetY) ** 2; if (d < bd) { bd = d; best = p; } }
+  if (!best || best.kind === "res" && !AR.res) { tip.hidden = true; arCv.style.cursor = ""; return; }
+  tip.innerHTML = "";
+  if (best.kind === "res") tip.innerHTML = `<div>the result of the equation<div class="v">nearest: ${esc(text(AR.res.nb[0].i))} (${AR.res.nb[0].s.toFixed(3)})</div></div>`;
+  else { tip.appendChild(sprite(best.i, 48)); const t = document.createElement("div");
+    t.innerHTML = `${esc(text(best.i))}<div class="v">${best.kind === "op" ? `term ${String.fromCharCode(65 + best.t.k)} (${best.t.s > 0 ? "added" : "subtracted"})` : `#${best.k + 1}, cosine ${best.s.toFixed(3)} · click to open on the map`}</div>`; tip.appendChild(t); }
+  tip.hidden = false; arCv.style.cursor = best.kind === "nb" ? "pointer" : "";
+  const box = $("arPlotBox").getBoundingClientRect(), cr = arCv.getBoundingClientRect(), mx = ev.offsetX + cr.left - box.left, my = ev.offsetY + cr.top - box.top;
+  let x = mx + 14, y = my + 14; if (x + tip.offsetWidth > box.width - 4) x = mx - tip.offsetWidth - 14; if (y + tip.offsetHeight > box.height - 4) y = my - tip.offsetHeight - 14;
+  tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px";
+});
+arCv.addEventListener("pointerleave", () => { $("arTip").hidden = true; });
+arCv.addEventListener("click", (ev) => { for (const p of AR.pts) if (p.kind === "nb" && (p.x - ev.offsetX) ** 2 + (p.y - ev.offsetY) ** 2 < 14 * 14) { openOnMap(p.i); return; } });
+
+// --- tabs and links ---------------------------------------------------------------------------------------------------
+function setTab(name, write = true) {
+  tab = name;
+  for (const [t, p] of [["tabMap", "panelMap"], ["tabArith", "panelArith"]]) {
+    const on = (t === "tabArith") === (name === "arith"); $(t).setAttribute("aria-selected", on); $(t).tabIndex = on ? 0 : -1; $(p).hidden = !on;
+  }
+  if (name === "arith") { if (AR.dirty) arithRun(); else drawPlot(); } else resize();
+  if (write) setHash();
+}
+function arHashStr() {
+  const def = PRESETS[0], cur = AR.terms.map((t) => (t.s > 0 ? "+" : "-") + t.text.trim());
+  const p = new URLSearchParams();
+  if (JSON.stringify(cur) !== JSON.stringify(def.t) || AR.dir) { for (const t of cur) p.append("t", t); }
+  if (AR.dir) { p.set("d", AR.dir); p.set("sd", AR.sd); }
+  if (enc !== "t5gemma") p.set("enc", enc); if (mode === "full") p.set("set", "full");
+  const q = p.toString().replace(/\+/g, "%20");
+  return "arithmetic" + (q ? "&" + q : "");
+}
+function arWriteHash() { if (!hashReady || tab !== "arith") { $("arLink").href = "#" + arHashStr(); return; } const h = arHashStr(); $("arLink").href = "#" + h; if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h); }
+async function arApplyHash(h) {
+  const p = new URLSearchParams(h.slice("arithmetic".length + 1));
+  if (p.get("enc") && D.encoders[p.get("enc")] && p.get("enc") !== enc) await pickEncoder(p.get("enc"));
+  if (p.get("set") === "full") { await loadFull(); if (mode !== "full") setMode("full"); }
+  const ts = p.getAll("t").filter((t) => t.length > 1 && (t[0] === "+" || t[0] === "-"));
+  if (ts.length) { AR.terms = ts.map(parseTerm); AR.dir = p.get("d") || ""; AR.sd = parseFloat(p.get("sd") || "2") || 0; renderTerms(); }
+  AR.dirty = true; setTab("arith", false); arWriteHash();
+}
+$("tabMap").addEventListener("click", () => setTab("map"));
+$("tabArith").addEventListener("click", () => setTab("arith"));
+$("arLink").addEventListener("click", (ev) => { ev.preventDefault(); const u = location.href.split("#")[0] + "#" + arHashStr(); history.replaceState(null, "", u);
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => { $("arLink").textContent = "Link copied"; setTimeout(() => { $("arLink").textContent = "Link to this equation"; }, 1500); }, () => {}); });
+document.querySelector(".tabs").addEventListener("keydown", (ev) => {
+  if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+  const to = tab === "map" ? "arith" : "map"; setTab(to); $(to === "map" ? "tabMap" : "tabArith").focus(); ev.preventDefault();
+});
+new MutationObserver(() => { if (arVisible()) drawPlot(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (arVisible()) setTimeout(drawPlot, 0); });
 </script>
 </body>
 </html>

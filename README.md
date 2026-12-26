@@ -20,7 +20,11 @@ caption strings as Solstice 62M 1.0).
 - **Directions:** colour, facing, view, size, material, condition, mood, day / night, era, count, setting and style directions, each
   averaged over clean pairs that differ in one attribute word, with consistency and data-caption AUC (on the captions of
   the loaded set).
-- **Arithmetic:** A - B + C (plus an optional direction) with cosine neighbours, e.g. *red car - red umbrella + blue umbrella*.
+- **Arithmetic tab** (`#arithmetic`): editable terms with + / − signs (plus an optional direction), presets such as
+  *red car − red umbrella + blue umbrella*, and the result drawn to scale in the plane of the edit (the subtracted to
+  added term) and what the first term keeps, or in a PCA of the result's neighbourhood. Beside it: the nearest prompts
+  with cosine bars and sprites, how close the result stays to each term, and the same sum in all three encoders.
+  Equations are linkable, e.g. `#arithmetic&t=%2Bscary%20frog&t=-cute%20frog&t=%2Bcute%20snake&enc=prism60`.
 - **Tokenizer:** the atlas does not tokenize prompts itself; the inspector links each pinned prompt to the
   [Prompt checker](https://thalismind.github.io/solstice-prompt-library/#checker) in the Solstice Prompt Library, which
   shows the T5Gemma pieces, the 64-token limit and the tokens Prism does not know.
